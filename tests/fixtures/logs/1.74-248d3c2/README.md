@@ -26,9 +26,11 @@ No other changes, except where a file notes otherwise below.
 | `connect-rotate-engine-killed.txt` | `-n iMirror -nh -p -fps 60 -FPSdata -vs d3d11videosink -as wasapisink`, `GST_DEBUG=2,decodebin*:4,h264parse:4` | Connect → ~2 min of scrolling and video → one rotation portrait → landscape | Engine killed while streaming (no shutdown lines). **`-FPSdata` plist dumps removed**, since the release profile never passes `-FPSdata` |
 | `connect-window-closed.txt` | `-n iMirror -nh -p -fps 60 -vs d3d11videosink -as wasapisink`, no `GST_DEBUG` (= release profile) | Connect → streaming (a rotation happened but is **not** visible in the log) | Video window closed with its X button → pipeline error → `Connection closed` → engine stopped from the console (`Stopping RAOP Server...`) |
 | `debug/connect.txt` | Same as above plus `-d` | Connect → streaming with full debug output | Cut off: the process was killed by the agent's sandbox. No shutdown lines |
+| `connect-rotate-disconnect-from-phone.txt` | `-n iMirror -nh -p -fps 60 -vs d3d11videosink -s 1290x2796@60 -as wasapisink`, `GST_DEBUG=h264parse:4` (= recommended release profile) | Connect (portrait 1290x2796) → rotations landscape 1290x596 ↔ portrait → **Stop Mirroring on the phone** | Ends right after the disconnect lines; engine still running |
+| `session-disconnect-reconnect-lock.txt` | Same as above | The file above, then reconnect → phone locked ~17 s and unlocked → reconnect step left waiting → the connection closes on its own after ~3 min | Engine killed (no shutdown lines) |
 
-The phone name was garbled (`MehdiÔÇÖs`) in the two F0.1 captures by the PowerShell console code page. It is normalized to the UTF-8 placeholder.
+The phone name's apostrophe was garbled (`ÔÇÖ`) in the two F0.1 captures by the PowerShell console code page. It is normalized to the UTF-8 placeholder.
 
 ## Not recorded yet
 
-`disconnect-from-phone`, `rotate-back`, `phone-locks`, `wifi-drop`, `second-device-attempt`. The phone-initiated disconnect is planned for the F0.4 prototype session; the rest are optional (see `docs/spike-results.md`, F0.3).
+`wifi-drop` and `second-device-attempt` (skipped in the session), and a `-d` variant of the F0.3 session. Optional; see `docs/spike-results.md`, F0.3.

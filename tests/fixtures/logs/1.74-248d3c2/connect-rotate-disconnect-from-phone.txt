@@ -1,0 +1,71 @@
+UxPlay 1.74: An Open-Source AirPlay mirroring and audio-streaming server.
+Use Alt-Enter key combination to toggle into/out of full-screen mode
+using network ports UDP 7011 6001 6000 TCP 7100 7000 7001
+using system MAC address 02:00:00:00:00:01
+Initialized server socket(s)
+Accepted IPv4 client on socket 13080, port 7000
+Local : 192.0.2.1
+Remote: 192.0.2.2
+connection request from Test User’s iPhone (iPhone16,2) with deviceID = 02:00:00:00:00:02
+
+Client identified as User-Agent: AirPlay/1005.13.1
+*** Windows support for kernel timestamps on NetAdapter "Wi-Fi" is "Disabled":
+To enable it, use the Windows PowerShell (Administrator) command:
+   Set-NetAdapterAdvancedProperty -Name "Wi-Fi" -DisplayName "Software Timestamp" -DisplayValue  "RxAll"
+raop_rtp_mirror starting mirroring
+*** codec is h264: geometry is (w,h)=(1290,2796) (source); (x,y)=(0,0); (w,h)=(1290,2796)
+
+Begin streaming to GStreamer video pipeline
+0:00:10.005236200      73088      20608 INFO               h264parse gsth264parse.c:2282:gst_h264_parse_update_src_caps:<h264parse0> resolution changed 1290x2796
+0:00:10.005287000      73088      20608 INFO               h264parse gsth264parse.c:2370:gst_h264_parse_update_src_caps:<h264parse0> colorimetry has been changed from (NULL) to 1:3:7:1
+0:00:10.008580600      73088      20608 INFO               h264parse gsth264parse.c:2370:gst_h264_parse_update_src_caps:<h264parse1> colorimetry has been changed from (NULL) to 1:3:7:1
+0:00:41.208900100      73088      20608 INFO               h264parse gsth264parse.c:2282:gst_h264_parse_update_src_caps:<h264parse0> resolution changed 1290x596
+0:00:41.210930500      73088      20608 INFO               h264parse gsth264parse.c:2370:gst_h264_parse_update_src_caps:<h264parse1> colorimetry has been changed from (NULL) to 1:3:7:1
+ct=8 spf=480 usingScreen=1 isMedia=1  audioFormat=0x1000000
+start audio connection, format AAC-ELD 44100/2
+raop_rtp starting audio
+*** Windows support for kernel timestamps on NetAdapter "Wi-Fi" is "Disabled":
+To enable it, use the Windows PowerShell (Administrator) command:
+   Set-NetAdapterAdvancedProperty -Name "Wi-Fi" -DisplayName "Software Timestamp" -DisplayValue  "RxAll"
+AirPlay volume -1.9 dB (slider 94%): GStreamer volume 0.806
+AirPlay volume -3.8 dB (slider 88%): GStreamer volume 0.649
+AirPlay volume -5.6 dB (slider 81%): GStreamer volume 0.523
+AirPlay volume -7.5 dB (slider 75%): GStreamer volume 0.422
+AirPlay volume -9.4 dB (slider 69%): GStreamer volume 0.340
+AirPlay volume -11.2 dB (slider 62%): GStreamer volume 0.274
+AirPlay volume -15.0 dB (slider 50%): GStreamer volume 0.178
+AirPlay volume -20.6 dB (slider 31%): GStreamer volume 0.093
+AirPlay volume -24.4 dB (slider 19%): GStreamer volume 0.060
+AirPlay volume -28.1 dB (slider 6%): GStreamer volume 0.039
+AirPlay volume -30.0 dB (slider 0%): GStreamer volume 0.000
+AirPlay volume -28.1 dB (slider 6%): GStreamer volume 0.039
+0:00:49.048268200      73088      20608 INFO               h264parse gsth264parse.c:2282:gst_h264_parse_update_src_caps:<h264parse0> resolution changed 1290x2796
+0:00:49.049936800      73088      20608 INFO               h264parse gsth264parse.c:2370:gst_h264_parse_update_src_caps:<h264parse1> colorimetry has been changed from (NULL) to 1:3:7:1
+ct=8 spf=480 usingScreen=1 isMedia=1  audioFormat=0x1000000
+raop_rtp starting audio
+*** Windows support for kernel timestamps on NetAdapter "Wi-Fi" is "Disabled":
+To enable it, use the Windows PowerShell (Administrator) command:
+   Set-NetAdapterAdvancedProperty -Name "Wi-Fi" -DisplayName "Software Timestamp" -DisplayValue  "RxAll"
+0:00:56.352544800      73088      20608 INFO               h264parse gsth264parse.c:2282:gst_h264_parse_update_src_caps:<h264parse0> resolution changed 1290x596
+0:00:56.354255300      73088      20608 INFO               h264parse gsth264parse.c:2370:gst_h264_parse_update_src_caps:<h264parse1> colorimetry has been changed from (NULL) to 1:3:7:1
+AirPlay volume -26.2 dB (slider 12%): GStreamer volume 0.049
+AirPlay volume -24.4 dB (slider 19%): GStreamer volume 0.060
+ct=8 spf=480 usingScreen=1 isMedia=1  audioFormat=0x1000000
+raop_rtp starting audio
+*** Windows support for kernel timestamps on NetAdapter "Wi-Fi" is "Disabled":
+To enable it, use the Windows PowerShell (Administrator) command:
+   Set-NetAdapterAdvancedProperty -Name "Wi-Fi" -DisplayName "Software Timestamp" -DisplayValue  "RxAll"
+AirPlay volume -22.5 dB (slider 25%): GStreamer volume 0.075
+AirPlay volume -20.6 dB (slider 31%): GStreamer volume 0.093
+AirPlay volume -16.9 dB (slider 44%): GStreamer volume 0.143
+AirPlay volume -13.1 dB (slider 56%): GStreamer volume 0.221
+AirPlay volume -9.4 dB (slider 69%): GStreamer volume 0.340
+AirPlay volume -7.5 dB (slider 75%): GStreamer volume 0.422
+0:01:24.217238400      73088      20608 INFO               h264parse gsth264parse.c:2282:gst_h264_parse_update_src_caps:<h264parse0> resolution changed 1290x2796
+0:01:24.219156900      73088      20608 INFO               h264parse gsth264parse.c:2370:gst_h264_parse_update_src_caps:<h264parse1> colorimetry has been changed from (NULL) to 1:3:7:1
+0:01:45.043303300      73088      20608 INFO               h264parse gsth264parse.c:2282:gst_h264_parse_update_src_caps:<h264parse0> resolution changed 1290x596
+0:01:45.045415600      73088      20608 INFO               h264parse gsth264parse.c:2370:gst_h264_parse_update_src_caps:<h264parse1> colorimetry has been changed from (NULL) to 1:3:7:1
+0:01:48.275938700      73088      20608 INFO               h264parse gsth264parse.c:2282:gst_h264_parse_update_src_caps:<h264parse0> resolution changed 1290x2796
+0:01:48.277805100      73088      20608 INFO               h264parse gsth264parse.c:2370:gst_h264_parse_update_src_caps:<h264parse1> colorimetry has been changed from (NULL) to 1:3:7:1
+raop_rtp_mirror->running is no longer true
+Connection closed on socket 13080

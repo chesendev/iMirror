@@ -133,7 +133,7 @@ Frame rate dips (40–45 fps in some 10 s windows) match idle moments on the pho
 ```
 
 - Pipeline A is kept: hardware decode, ~1 % CPU, judged perfect. B/C might save a GPU copy, but nothing visible needs fixing.
-- **`-s 1290x2796@60` is Chesen's choice and has not been measured.** UxPlay's README says the client sizes the stream from the requested *height*, so portrait should come in near native 1290x2796 instead of 498x1080. F0.3 records with these arguments, so it doubles as a first check that they work. If they cause stutter or high GPU load, fall back to the default `-s`.
+- **`-s 1290x2796@60` is Chesen's choice and has not been measured.** UxPlay's README says the client sizes the stream from the requested *height*, so portrait should come in near native 1290x2796 instead of 498x1080. **Update after F0.3:** portrait is native, but landscape drops to 1290x596, and Chesen noticed more stutter and latency. This is an open decision; see "Resolution trade-off" in F0.3.
 - Default `-vsync` is kept.
 - The `-vs` sink properties (`fullscreen-toggle-mode`, `force-aspect-ratio`) are added after F0.5.
 
@@ -151,15 +151,16 @@ Frame rate dips (40–45 fps in some 10 s windows) match idle moments on the pho
 
 ## F0.3 — Log Fixtures
 
-**Status: partial.** There was no dedicated recording session. The fixtures were curated from the F0.1 and F0.2 logs and redacted: see [`tests/fixtures/logs/1.74-248d3c2/README.md`](../tests/fixtures/logs/1.74-248d3c2/README.md) for files, args and placeholders. The redaction script is `spike/curate_fixtures.py` (gitignored).
+**Status: done (core scenarios).** Chesen ran `spike/f03-fixtures.ps1` once without `-d` (`spike/logs/f03-plain.txt`, with the F0.2 recommended args); the Wi-Fi drop and second-device steps were skipped. Fixtures were curated from that run plus the F0.1/F0.2 logs, and redacted: see [`tests/fixtures/logs/1.74-248d3c2/README.md`](../tests/fixtures/logs/1.74-248d3c2/README.md) for files, args and placeholders. The redaction script is `spike/curate_fixtures.py` (gitignored).
 
 | Scenario (PLAN.md F0.3) | Plain | `-d` |
 |---|---|---|
 | start-idle | ✅ `start-idle.txt` | — |
 | connect | ✅ `connect-rotate-engine-killed.txt`, `connect-window-closed.txt` | ✅ `debug/connect.txt` |
-| rotate-portrait-to-landscape | ✅ `connect-rotate-engine-killed.txt` (needs `GST_DEBUG=h264parse:4`) | — |
-| disconnect-from-phone | ❌ **missing; planned for the F0.4 session** | — |
-| rotate-back, phone-locks, wifi-drop, second-device-attempt | ❌ not recorded (optional) | — |
+| rotate-portrait-to-landscape, rotate-back | ✅ `connect-rotate-disconnect-from-phone.txt`, `connect-rotate-engine-killed.txt` (need `GST_DEBUG=h264parse:4`) | — |
+| disconnect-from-phone | ✅ `connect-rotate-disconnect-from-phone.txt` | — |
+| reconnect, phone-locks | ✅ `session-disconnect-reconnect-lock.txt` | — |
+| wifi-drop, second-device-attempt | ❌ skipped (optional) | — |
 
 ### Q3: which lines mark the events
 
@@ -171,13 +172,20 @@ Frame rate dips (40–45 fps in some 10 s windows) match idle moments on the pho
 | Initial `VideoSizeChanged` | `*** codec is h264: geometry is (w,h)=(498,1080) (source); (x,y)=(711,0); (w,h)=(498,1080)`. Printed **once** per connection | No |
 | Later `VideoSizeChanged` (rotation) | GStreamer, stderr: `… INFO  h264parse gsth264parse.c:…:gst_h264_parse_update_src_caps:<h264parse0> resolution changed 1920x886`. Also printed for the initial size | No, but needs **`GST_DEBUG=h264parse:4`** |
 | `EngineError` (video) | `GStreamer error (video): d3d11videosink_h264 Output window was closed` | No |
-| Stream ended (window closed / connection gone) | `raop_rtp_mirror->running is no longer true`, then `Connection closed on socket <n>` | No |
-| `ClientDisconnected` (phone stops mirroring) | **Unknown; not recorded yet.** The two lines above are candidates, but they were only seen after the window was closed | — |
+| `ClientDisconnected` | `raop_rtp_mirror->running is no longer true`, then `Connection closed on socket <n>`. The same pair appears for **Stop Mirroring on the phone**, for closing the video window, and for a connection timeout | No |
 
-- **Resolution changes:** UxPlay itself does **not** log rotation; only the GStreamer `h264parse` INFO line does. **Fallback chosen:** the engine environment adds `GST_DEBUG=h264parse:4`. This costs one or two lines per resolution change. Only `<h264parse0>` (the H.264 pipeline) carries `resolution changed`; `<h264parse1>` belongs to the second, unused pipeline. Reading the video window's size remains a second fallback. This adds one variable to ARCHITECTURE §10.3; it will be proposed in the F0 results PR (Step 7).
+- **Resolution changes:** UxPlay itself does **not** log rotation; only the GStreamer `h264parse` INFO line does. **Fallback chosen:** the engine environment adds `GST_DEBUG=h264parse:4`. This costs one or two lines per resolution change. The element name **changes per connection** (`<h264parse0>` on the first connection, `<h264parse2>` after a reconnect), so match on `resolution changed WxH`, not on the element name. Reading the video window's size remains a second fallback. This adds one variable to ARCHITECTURE §10.3; it will be proposed in the F0 results PR (Step 7).
 - **`*** ERROR:` is not an error signal.** Audio prints `*** ERROR: *** invalid ntp_time < gst_audio_pipeline_base_time` dozens of times when audio starts, and mirroring works fine. The parser must not map the generic `*** ERROR:` prefix to `EngineError`.
 - **`-d` isn't needed** for any event above, and it multiplies output (5,963 lines for one short session), so the release profile stays without `-d`.
 - `GST_DEBUG` lines go to stderr and start with a GStreamer timestamp, PID and thread id (`0:00:04.625587200  72816  65932 INFO …`). The parser should match on the category and message, not on column positions.
+- **Phone lock:** the engine printed nothing while the phone was locked (~17 s) or after it was unlocked, and the session stayed connected. Chesen noted "fps dropped, more stutter and more latency" around that point, with `-s 1290x2796@60`. See the trade-off below.
+- **Connection timeout:** after the reconnect step was left waiting, the connection closed on its own after ~3 min, with the same two `ClientDisconnected` lines.
+
+### Resolution trade-off (`-s 1290x2796@60`)
+
+- With `-s 1290x2796@60` the portrait stream is native **1290x2796**, but **landscape is only 1290x596**, because the requested width caps the landscape frame. With the default `-s 1920x1080` the sizes were 498x1080 (portrait) and 1920x886 (landscape).
+- Chesen reported lower fps, more stutter and more latency in this session than in F0.2 run A (default `-s`, rated 5/5). Not measured: this run had no `-FPSdata`.
+- **Open decision for Chesen:** smoothness (default `-s`, softer portrait) or sharpness (larger `-s`). A square `-s 2796x2796@60` would give native size in both orientations, but sends even more pixels.
 
 ## F0.4 — Embedding Prototype
 
