@@ -1,0 +1,115 @@
+UxPlay 1.74: An Open-Source AirPlay mirroring and audio-streaming server.
+Use Alt-Enter key combination to toggle into/out of full-screen mode
+0:00:00.412711500      72816      18152 WARN             d3d11device gstd3d11device.cpp:1372:gst_d3d11_device_get_video_device_handle: D3D11 call failed: 0x80004002, No such interface supported
+using network ports UDP 7011 6001 6000 TCP 7100 7000 7001
+using system MAC address 02:00:00:00:00:01
+Initialized server socket(s)
+Accepted IPv4 client on socket 13108, port 7000
+Local : 192.0.2.1
+Remote: 192.0.2.2
+connection request from Test User’s iPhone (iPhone16,2) with deviceID = 02:00:00:00:00:02
+
+Client identified as User-Agent: AirPlay/1005.13.1
+*** Windows support for kernel timestamps on NetAdapter "Wi-Fi" is "Disabled":
+To enable it, use the Windows PowerShell (Administrator) command:
+   Set-NetAdapterAdvancedProperty -Name "Wi-Fi" -DisplayName "Software Timestamp" -DisplayValue  "RxAll"
+raop_rtp_mirror starting mirroring
+*** codec is h264: geometry is (w,h)=(498,1080) (source); (x,y)=(711,0); (w,h)=(498,1080)
+
+Begin streaming to GStreamer video pipeline
+0:00:04.625587200      72816      65932 INFO               h264parse gsth264parse.c:2282:gst_h264_parse_update_src_caps:<h264parse0> resolution changed 498x1080
+0:00:04.625668900      72816      65932 INFO               h264parse gsth264parse.c:2370:gst_h264_parse_update_src_caps:<h264parse0> colorimetry has been changed from (NULL) to 1:3:7:1
+0:00:04.629774700      72816      65932 INFO               h264parse gsth264parse.c:2370:gst_h264_parse_update_src_caps:<h264parse1> colorimetry has been changed from (NULL) to 1:3:7:1
+0:00:05.202102700      72816      65932 INFO               decodebin gstdecodebin2.c:4847:gst_decode_bin_expose:<decodebin0:src_0> added new decoded pad
+0:00:05.202296500      72816      65932 WARN           basetransform gstbasetransform.c:1386:gst_base_transform_setcaps:<videoscale0> transform could not transform video/x-raw(memory:D3D12Memory), format=(string)NV12, width=(int)498, height=(int)1080, interlace-mode=(string)progressive, multiview-mode=(string)mono, multiview-flags=(GstVideoMultiviewFlagsSet)0:ffffffff:/right-view-first/left-flipped/left-flopped/right-flipped/right-flopped/half-aspect/mixed-mono, pixel-aspect-ratio=(fraction)1/1, colorimetry=(string)1:3:7:1, framerate=(fraction)0/1 in anything we support
+0:00:05.202336900      72816      65932 WARN           basetransform gstbasetransform.c:1386:gst_base_transform_setcaps:<videoscale0> transform could not transform video/x-raw(memory:D3D12Memory), format=(string)NV12, width=(int)498, height=(int)1080, interlace-mode=(string)progressive, multiview-mode=(string)mono, multiview-flags=(GstVideoMultiviewFlagsSet)0:ffffffff:/right-view-first/left-flipped/left-flopped/right-flipped/right-flopped/half-aspect/mixed-mono, pixel-aspect-ratio=(fraction)1/1, colorimetry=(string)1:3:7:1, framerate=(fraction)0/1 in anything we support
+0:00:05.202345700      72816      65932 WARN                GST_PADS gstpad.c:4503:gst_pad_peer_query:<videoconvert0:src> could not send sticky events
+0:00:05.316542000      72816      57548 WARN            videodecoder gstvideodecoder.c:3717:gst_video_decoder_clip_and_push_buf:<d3d12h264dec0> Dropping frame due to QoS. start:0:00:00.119515308 deadline:0:00:00.159515308 earliest_time:0:00:00.804175692
+0:00:05.317242800      72816      57548 WARN            videodecoder gstvideodecoder.c:3717:gst_video_decoder_clip_and_push_buf:<d3d12h264dec0> Dropping frame due to QoS. start:0:00:00.136185641 deadline:0:00:00.176185641 earliest_time:0:00:00.804175692
+0:00:05.318047900      72816      57548 WARN            videodecoder gstvideodecoder.c:3717:gst_video_decoder_clip_and_push_buf:<d3d12h264dec0> Dropping frame due to QoS. start:0:00:00.152856016 deadline:0:00:00.192856016 earliest_time:0:00:00.804175692
+0:00:05.318735500      72816      57548 WARN            videodecoder gstvideodecoder.c:3717:gst_video_decoder_clip_and_push_buf:<d3d12h264dec0> Dropping frame due to QoS. start:0:00:00.169526308 deadline:0:00:00.209526308 earliest_time:0:00:00.804175692
+0:00:05.319357400      72816      57548 WARN            videodecoder gstvideodecoder.c:3717:gst_video_decoder_clip_and_push_buf:<d3d12h264dec0> Dropping frame due to QoS. start:0:00:00.186196641 deadline:0:00:00.226196641 earliest_time:0:00:00.804175692
+0:00:05.322203000      72816      57548 WARN            videodecoder gstvideodecoder.c:3717:gst_video_decoder_clip_and_push_buf:<d3d12h264dec0> Dropping frame due to QoS. start:0:00:00.202867016 deadline:0:00:00.242867016 earliest_time:0:00:00.804175692
+0:00:05.323898600      72816      57548 WARN            videodecoder gstvideodecoder.c:3717:gst_video_decoder_clip_and_push_buf:<d3d12h264dec0> Dropping frame due to QoS. start:0:00:00.219537308 deadline:0:00:00.259537308 earliest_time:0:00:00.804175692
+0:00:05.326266500      72816      57548 WARN            videodecoder gstvideodecoder.c:3717:gst_video_decoder_clip_and_push_buf:<d3d12h264dec0> Dropping frame due to QoS. start:0:00:00.236207641 deadline:0:00:00.276207641 earliest_time:0:00:00.804175692
+0:00:05.326963600      72816      57548 WARN            videodecoder gstvideodecoder.c:3717:gst_video_decoder_clip_and_push_buf:<d3d12h264dec0> Dropping frame due to QoS. start:0:00:00.261213141 deadline:0:00:00.301213141 earliest_time:0:00:00.804175692
+0:00:05.327593500      72816      57548 WARN            videodecoder gstvideodecoder.c:3717:gst_video_decoder_clip_and_push_buf:<d3d12h264dec0> Dropping frame due to QoS. start:0:00:00.286218641 deadline:0:00:00.326218641 earliest_time:0:00:00.804175692
+0:00:05.328071700      72816      57548 WARN            videodecoder gstvideodecoder.c:3717:gst_video_decoder_clip_and_push_buf:<d3d12h264dec0> Dropping frame due to QoS. start:0:00:00.302889016 deadline:0:00:00.342889016 earliest_time:0:00:00.804175692
+0:00:05.329362400      72816      57548 WARN            videodecoder gstvideodecoder.c:3717:gst_video_decoder_clip_and_push_buf:<d3d12h264dec0> Dropping frame due to QoS. start:0:00:00.336229641 deadline:0:00:00.376229641 earliest_time:0:00:00.804175692
+0:00:05.329603000      72816      57548 WARN            videodecoder gstvideodecoder.c:3717:gst_video_decoder_clip_and_push_buf:<d3d12h264dec0> Dropping frame due to QoS. start:0:00:00.352900016 deadline:0:00:00.392900016 earliest_time:0:00:00.804175692
+0:00:05.329791600      72816      57548 WARN            videodecoder gstvideodecoder.c:3717:gst_video_decoder_clip_and_push_buf:<d3d12h264dec0> Dropping frame due to QoS. start:0:00:00.369570308 deadline:0:00:00.409570308 earliest_time:0:00:00.804175692
+0:00:05.331394700      72816      57548 WARN            videodecoder gstvideodecoder.c:3717:gst_video_decoder_clip_and_push_buf:<d3d12h264dec0> Dropping frame due to QoS. start:0:00:00.386240641 deadline:0:00:00.426240641 earliest_time:0:00:00.804175692
+0:00:05.331679900      72816      57548 WARN            videodecoder gstvideodecoder.c:3717:gst_video_decoder_clip_and_push_buf:<d3d12h264dec0> Dropping frame due to QoS. start:0:00:00.402911016 deadline:0:00:00.442911016 earliest_time:0:00:00.804175692
+0:00:05.331916700      72816      57548 WARN            videodecoder gstvideodecoder.c:3717:gst_video_decoder_clip_and_push_buf:<d3d12h264dec0> Dropping frame due to QoS. start:0:00:00.419581308 deadline:0:00:00.459581308 earliest_time:0:00:00.804175692
+0:00:05.332122800      72816      57548 WARN            videodecoder gstvideodecoder.c:3717:gst_video_decoder_clip_and_push_buf:<d3d12h264dec0> Dropping frame due to QoS. start:0:00:00.436251641 deadline:0:00:00.476251641 earliest_time:0:00:00.804175692
+0:00:05.333147100      72816      57548 WARN            videodecoder gstvideodecoder.c:3717:gst_video_decoder_clip_and_push_buf:<d3d12h264dec0> Dropping frame due to QoS. start:0:00:00.452922016 deadline:0:00:00.492922016 earliest_time:0:00:00.804175692
+0:00:05.333354300      72816      57548 WARN            videodecoder gstvideodecoder.c:3717:gst_video_decoder_clip_and_push_buf:<d3d12h264dec0> Dropping frame due to QoS. start:0:00:00.469592308 deadline:0:00:00.509592308 earliest_time:0:00:00.804175692
+0:00:05.333560100      72816      57548 WARN            videodecoder gstvideodecoder.c:3717:gst_video_decoder_clip_and_push_buf:<d3d12h264dec0> Dropping frame due to QoS. start:0:00:00.486262641 deadline:0:00:00.526262641 earliest_time:0:00:00.804175692
+0:00:05.334822900      72816      57548 WARN            videodecoder gstvideodecoder.c:3717:gst_video_decoder_clip_and_push_buf:<d3d12h264dec0> Dropping frame due to QoS. start:0:00:00.502933016 deadline:0:00:00.542933016 earliest_time:0:00:00.804175692
+0:00:05.335131500      72816      57548 WARN            videodecoder gstvideodecoder.c:3717:gst_video_decoder_clip_and_push_buf:<d3d12h264dec0> Dropping frame due to QoS. start:0:00:00.519603308 deadline:0:00:00.559603308 earliest_time:0:00:00.804175692
+0:00:05.335392000      72816      57548 WARN            videodecoder gstvideodecoder.c:3717:gst_video_decoder_clip_and_push_buf:<d3d12h264dec0> Dropping frame due to QoS. start:0:00:00.536273641 deadline:0:00:00.576273641 earliest_time:0:00:00.804175692
+0:00:05.335612200      72816      57548 WARN            videodecoder gstvideodecoder.c:3717:gst_video_decoder_clip_and_push_buf:<d3d12h264dec0> Dropping frame due to QoS. start:0:00:00.552944016 deadline:0:00:00.592944016 earliest_time:0:00:00.804175692
+0:00:05.335873700      72816      57548 WARN            videodecoder gstvideodecoder.c:3717:gst_video_decoder_clip_and_push_buf:<d3d12h264dec0> Dropping frame due to QoS. start:0:00:00.569614308 deadline:0:00:00.609614308 earliest_time:0:00:00.804175692
+0:00:05.337633200      72816      57548 WARN            videodecoder gstvideodecoder.c:3717:gst_video_decoder_clip_and_push_buf:<d3d12h264dec0> Dropping frame due to QoS. start:0:00:00.586284641 deadline:0:00:00.626284641 earliest_time:0:00:00.804175692
+0:00:05.337888300      72816      57548 WARN            videodecoder gstvideodecoder.c:3717:gst_video_decoder_clip_and_push_buf:<d3d12h264dec0> Dropping frame due to QoS. start:0:00:00.602955016 deadline:0:00:00.642955016 earliest_time:0:00:00.804175692
+0:00:05.338161900      72816      57548 WARN            videodecoder gstvideodecoder.c:3717:gst_video_decoder_clip_and_push_buf:<d3d12h264dec0> Dropping frame due to QoS. start:0:00:00.619625308 deadline:0:00:00.659625308 earliest_time:0:00:00.804175692
+0:00:05.338352500      72816      57548 WARN            videodecoder gstvideodecoder.c:3717:gst_video_decoder_clip_and_push_buf:<d3d12h264dec0> Dropping frame due to QoS. start:0:00:00.636295641 deadline:0:00:00.676295641 earliest_time:0:00:00.804175692
+0:00:05.338488600      72816      57548 WARN            videodecoder gstvideodecoder.c:3717:gst_video_decoder_clip_and_push_buf:<d3d12h264dec0> Dropping frame due to QoS. start:0:00:00.652966016 deadline:0:00:00.692966016 earliest_time:0:00:00.804175692
+0:00:05.338856700      72816      57548 WARN            videodecoder gstvideodecoder.c:3717:gst_video_decoder_clip_and_push_buf:<d3d12h264dec0> Dropping frame due to QoS. start:0:00:00.669636308 deadline:0:00:00.709636308 earliest_time:0:00:00.804175692
+0:00:05.339915100      72816      57548 WARN            videodecoder gstvideodecoder.c:3717:gst_video_decoder_clip_and_push_buf:<d3d12h264dec0> Dropping frame due to QoS. start:0:00:00.686306641 deadline:0:00:00.726306641 earliest_time:0:00:00.804175692
+0:00:05.340454000      72816      57548 WARN            videodecoder gstvideodecoder.c:3717:gst_video_decoder_clip_and_push_buf:<d3d12h264dec0> Dropping frame due to QoS. start:0:00:00.702977016 deadline:0:00:00.742977016 earliest_time:0:00:00.804175692
+0:00:05.340613800      72816      57548 WARN            videodecoder gstvideodecoder.c:3717:gst_video_decoder_clip_and_push_buf:<d3d12h264dec0> Dropping frame due to QoS. start:0:00:00.719647308 deadline:0:00:00.759647308 earliest_time:0:00:00.804175692
+0:00:05.341255100      72816      57548 WARN            videodecoder gstvideodecoder.c:3717:gst_video_decoder_clip_and_push_buf:<d3d12h264dec0> Dropping frame due to QoS. start:0:00:00.736317641 deadline:0:00:00.776317641 earliest_time:0:00:00.804175692
+0:00:05.341845800      72816      57548 WARN            videodecoder gstvideodecoder.c:3717:gst_video_decoder_clip_and_push_buf:<d3d12h264dec0> Dropping frame due to QoS. start:0:00:00.752988016 deadline:0:00:00.792988016 earliest_time:0:00:00.804175692
+ct=8 spf=480 usingScreen=1 isMedia=1  audioFormat=0x1000000
+start audio connection, format AAC-ELD 44100/2
+raop_rtp starting audio
+*** Windows support for kernel timestamps on NetAdapter "Wi-Fi" is "Disabled":
+To enable it, use the Windows PowerShell (Administrator) command:
+   Set-NetAdapterAdvancedProperty -Name "Wi-Fi" -DisplayName "Software Timestamp" -DisplayValue  "RxAll"
+0:00:24.294175700      72816      53464 WARN           audioresample gstaudioresample.c:734:gst_audio_resample_check_discont:<audioresample0> encountered timestamp discontinuity of 8160 samples = 0:00:00.185034014
+0:00:26.293319200      72816      53464 WARN           audioresample gstaudioresample.c:734:gst_audio_resample_check_discont:<audioresample0> encountered timestamp discontinuity of 90719 samples = 0:00:02.057120181
+0:00:26.293450600      72816      53464 WARN           audiobasesink gstaudiobasesink.c:1499:gst_audio_base_sink_skew_slaving:<wasapisink0> correct clock skew -0:00:00.025117515 < -+0:00:00.020000000
+0:00:26.496136700      72816      53464 WARN           audiobasesink gstaudiobasesink.c:1499:gst_audio_base_sink_skew_slaving:<wasapisink0> correct clock skew -0:00:00.023325324 < -+0:00:00.020000000
+0:00:26.566473900      72816      53464 WARN           audiobasesink gstaudiobasesink.c:1499:gst_audio_base_sink_skew_slaving:<wasapisink0> correct clock skew -0:00:00.023339435 < -+0:00:00.020000000
+0:00:26.596910100      72816      53464 WARN           audiobasesink gstaudiobasesink.c:1499:gst_audio_base_sink_skew_slaving:<wasapisink0> correct clock skew -0:00:00.022107410 < -+0:00:00.020000000
+0:00:26.696504900      72816      53464 WARN           audiobasesink gstaudiobasesink.c:1499:gst_audio_base_sink_skew_slaving:<wasapisink0> correct clock skew -0:00:00.022060618 < -+0:00:00.020000000
+0:00:26.776307300      72816      53464 WARN           audiobasesink gstaudiobasesink.c:1499:gst_audio_base_sink_skew_slaving:<wasapisink0> correct clock skew -0:00:00.021150717 < -+0:00:00.020000000
+AirPlay volume -1.9 dB (slider 94%): GStreamer volume 0.806
+0:00:26.986217400      72816      53464 WARN           audiobasesink gstaudiobasesink.c:1499:gst_audio_base_sink_skew_slaving:<wasapisink0> correct clock skew -0:00:00.020647779 < -+0:00:00.020000000
+AirPlay volume -3.8 dB (slider 88%): GStreamer volume 0.649
+AirPlay volume -7.5 dB (slider 75%): GStreamer volume 0.422
+0:00:27.496524500      72816      53464 WARN           audiobasesink gstaudiobasesink.c:1499:gst_audio_base_sink_skew_slaving:<wasapisink0> correct clock skew -0:00:00.020110143 < -+0:00:00.020000000
+AirPlay volume -9.4 dB (slider 69%): GStreamer volume 0.340
+AirPlay volume -11.2 dB (slider 62%): GStreamer volume 0.274
+AirPlay volume -17.5 dB (slider 42%): GStreamer volume 0.133
+AirPlay volume -18.1 dB (slider 40%): GStreamer volume 0.124
+AirPlay volume -18.5 dB (slider 38%): GStreamer volume 0.119
+0:00:30.602964900      72816      53464 WARN           audioresample gstaudioresample.c:734:gst_audio_resample_check_discont:<audioresample0> encountered timestamp discontinuity of 70558 samples = 0:00:01.599954649
+0:00:32.971439700      72816      53464 WARN           audioresample gstaudioresample.c:734:gst_audio_resample_check_discont:<audioresample0> encountered timestamp discontinuity of 51362 samples = 0:00:01.164671202
+AirPlay volume -16.5 dB (slider 45%): GStreamer volume 0.149
+AirPlay volume -14.6 dB (slider 51%): GStreamer volume 0.185
+AirPlay volume -12.8 dB (slider 57%): GStreamer volume 0.230
+AirPlay volume -10.9 dB (slider 64%): GStreamer volume 0.285
+AirPlay volume -9.0 dB (slider 70%): GStreamer volume 0.354
+AirPlay volume -7.1 dB (slider 76%): GStreamer volume 0.439
+ct=8 spf=480 usingScreen=1 isMedia=1  audioFormat=0x1000000
+raop_rtp starting audio
+*** Windows support for kernel timestamps on NetAdapter "Wi-Fi" is "Disabled":
+To enable it, use the Windows PowerShell (Administrator) command:
+   Set-NetAdapterAdvancedProperty -Name "Wi-Fi" -DisplayName "Software Timestamp" -DisplayValue  "RxAll"
+0:01:18.151833000      72816      53464 WARN           audioresample gstaudioresample.c:734:gst_audio_resample_check_discont:<audioresample0> encountered timestamp discontinuity of 100155 samples = 0:00:02.271088435
+ct=8 spf=480 usingScreen=1 isMedia=1  audioFormat=0x1000000
+raop_rtp starting audio
+*** Windows support for kernel timestamps on NetAdapter "Wi-Fi" is "Disabled":
+To enable it, use the Windows PowerShell (Administrator) command:
+   Set-NetAdapterAdvancedProperty -Name "Wi-Fi" -DisplayName "Software Timestamp" -DisplayValue  "RxAll"
+0:01:57.146053600      72816      53464 WARN           audioresample gstaudioresample.c:734:gst_audio_resample_check_discont:<audioresample0> encountered timestamp discontinuity of 514747 samples = 0:00:11.672267574
+0:01:57.374545700      72816      65932 INFO               h264parse gsth264parse.c:2282:gst_h264_parse_update_src_caps:<h264parse0> resolution changed 1920x886
+0:01:57.376168800      72816      65932 INFO               h264parse gsth264parse.c:2370:gst_h264_parse_update_src_caps:<h264parse1> colorimetry has been changed from (NULL) to 1:3:7:1
+AirPlay volume -9.0 dB (slider 70%): GStreamer volume 0.354
+AirPlay volume -10.9 dB (slider 64%): GStreamer volume 0.285
+AirPlay volume -12.8 dB (slider 57%): GStreamer volume 0.230
+AirPlay volume -14.6 dB (slider 51%): GStreamer volume 0.185
+AirPlay volume -16.5 dB (slider 45%): GStreamer volume 0.149
+AirPlay volume -18.4 dB (slider 39%): GStreamer volume 0.120

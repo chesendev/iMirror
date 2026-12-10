@@ -93,11 +93,99 @@ Captured from `spike/logs/connect-debug.txt` and `spike/logs/connect-visible.txt
 
 ## F0.2 — Baseline Measurements
 
-_Pending._
+**Date:** 2026-12-10 · **Script:** `spike/f02-matrix.ps1` (gitignored) · **Log:** `spike/logs/f02-A.txt`
+**Host:** Windows 11 Pro 10.0.26300, 16 logical CPUs, AMD Radeon 780M (iGPU) + NVIDIA RTX 4060 Laptop GPU, on AC power.
+
+### Scope (reduced on purpose)
+
+The plan was a matrix: three decoder/sink pipelines (A/B/C), three `-s` sizes, and `-vsync no`. Only **run A** was measured. Chesen rated it 5/5 for smoothness and sharpness ("perfect") and chose to stop there instead of measuring the rest (time-boxed project).
+
+- **B** (`d3d11h264dec` + `d3d11convert` + `d3d11videosink`) and **C** (`d3d12h264dec` + `d3d12convert` + `d3d12videosink`): not measured. The B attempt never connected and its rating is discarded.
+- **`-s` variants:** not measured. Chesen chose the phone's native resolution, `-s 1290x2796@60`, as the default.
+- **`-vsync no`:** not measured. Not needed, since the default looked perfectly smooth.
+
+### Run A: `-n iMirror -nh -p -fps 60 -FPSdata -vs d3d11videosink -as wasapisink`
+
+Measured over the 117 s between "mirror window visible" and "test done" (scrolling, video playback, one rotation to landscape). Default `-s` (1920x1080).
+
+| Metric | Result | Source |
+|---|---|---|
+| Decoder | **`d3d12h264dec`** (hardware), picked by `decodebin` | GStreamer element name `d3d12h264dec0` in the log |
+| Frames sent by the phone | avg **54.6 fps**, max 61; `encoderCurrentFPS` = 60 throughout | `-FPSdata` (`sentFramesAvg`), 126 one-second reports |
+| Drops | `sinkOverflowDropFPS` avg 0.05, `encoderDropFPS` avg 0.04 | `-FPSdata` |
+| Decoder QoS drops | 37, all in the first 10 s after connecting, none afterwards | GStreamer WARN `Dropping frame due to QoS` |
+| Network | RTT avg 15 ms (6–46), loss ≈ 0 | `-FPSdata` (`rttAvg`, `lossAvg`) |
+| Engine CPU | avg **1.2 %** of the whole machine | process CPU time, sampled every ~2 s |
+| Engine GPU | ~3–4 % 3D + ~5–7 % video decode, all on the **AMD iGPU** | per-process GPU engine counters |
+| Engine memory | ~182 MB idle, ~260 MB streaming, peak 321 MB working set | `WorkingSet64` |
+| Time to window | phone connected 4.5 s after engine start; window up within seconds | log timestamps + Chesen |
+| Smoothness / sharpness | **5 / 5** ("perfect") | Chesen |
+| Latency | no noticeable latency (subjective, see F0.1) | Chesen |
+
+Frame rate dips (40–45 fps in some 10 s windows) match idle moments on the phone. iOS sends fewer frames when the screen doesn't change (`beforeEncoderFPS` drops at the same time), so they don't mean the engine is losing frames.
+
+**Stream geometry:** with the default `-s 1920x1080`, the portrait stream is **498x1080** and the landscape stream is **1920x886** (19.5:9). Each orientation change is logged by GStreamer `h264parse` at INFO level (`resolution changed 1920x886`); UxPlay's own `geometry is …` line appears only once, at connect. See F0.3 / Q3.
+
+### Recommended default launch arguments
+
+```text
+-n iMirror -nh -p -fps 60 -vs "d3d11videosink fullscreen-toggle-mode=none force-aspect-ratio=true" -as wasapisink
+```
+
+- Pipeline A is kept: hardware decode, ~1 % CPU, judged perfect. B/C might save a GPU copy, but nothing visible needs fixing.
+- **Default `-s` (1920x1080), decided by Chesen after F0.3.** `-s 1290x2796@60` was tried in F0.3: portrait was native, but landscape dropped to 1290x596 and Chesen noticed more stutter and latency (see "Resolution trade-off" in F0.3).
+- `-vs` properties: `fullscreen-toggle-mode=none` and `force-aspect-ratio=true` are both accepted (tested at engine startup: a bogus property makes `gst_parse_launch failed` appear, these two do not). Window behaviour is still to be confirmed in F0.4/F0.5.
+- Default `-vsync` is kept.
+
+### Answers
+
+- **Q1 (1.74 stable?):** Yes. No crashes or errors across the F0.1 and F0.2 sessions; streaming stopped only when the video window was closed by hand (`Output window was closed`).
+- **Q2 (~60 fps? `-vsync`):** Yes. The phone encodes at 60 fps and sends 55–60 fps during motion, with essentially no drops. `-vsync no` was not tested: the default already looked perfectly smooth.
+- **Q8 (decoder):** `d3d12h264dec`, hardware, on the AMD iGPU.
+
+### Notes for later tasks
+
+- **Closing the video window ends the stream.** Closing the `d3d11videosink` window with its X button stops the video pipeline (`GStreamer error (video): d3d11videosink_h264 Output window was closed`), and the connection closes. Once the window is embedded (F2.2) the user can't reach its X button, but this is a candidate `EngineError` line for F1.4.
+- The audio `invalid ntp_time < gst_audio_pipeline_base_time` errors from F0.1 reappeared for ~1 s when audio started, followed by `audioresample` timestamp-discontinuity warnings. Chesen reported no audio problem.
+- The iGPU is used by default on this hybrid-GPU laptop. That is fine at these loads; no need to force the dGPU.
 
 ## F0.3 — Log Fixtures
 
-_Pending._
+**Status: done (core scenarios).** Chesen ran `spike/f03-fixtures.ps1` once without `-d` (`spike/logs/f03-plain.txt`, with the F0.2 recommended args); the Wi-Fi drop and second-device steps were skipped. Fixtures were curated from that run plus the F0.1/F0.2 logs, and redacted: see [`tests/fixtures/logs/1.74-248d3c2/README.md`](../tests/fixtures/logs/1.74-248d3c2/README.md) for files, args and placeholders. The redaction script is `spike/curate_fixtures.py` (gitignored).
+
+| Scenario (PLAN.md F0.3) | Plain | `-d` |
+|---|---|---|
+| start-idle | ✅ `start-idle.txt` | — |
+| connect | ✅ `connect-rotate-engine-killed.txt`, `connect-window-closed.txt` | ✅ `debug/connect.txt` |
+| rotate-portrait-to-landscape, rotate-back | ✅ `connect-rotate-disconnect-from-phone.txt`, `connect-rotate-engine-killed.txt` (need `GST_DEBUG=h264parse:4`) | — |
+| disconnect-from-phone | ✅ `connect-rotate-disconnect-from-phone.txt` | — |
+| reconnect, phone-locks | ✅ `session-disconnect-reconnect-lock.txt` | — |
+| wifi-drop, second-device-attempt | ❌ skipped (optional) | — |
+
+### Q3: which lines mark the events
+
+| Event | Line (exact text from the fixtures) | Needs `-d`? |
+|---|---|---|
+| `ServerReady` | `Initialized server socket(s)` | No |
+| `ClientConnected` | `connection request from <name> (<model>) with deviceID = <mac>` | No |
+| Mirroring started | `raop_rtp_mirror starting mirroring`, then `Begin streaming to GStreamer video pipeline` | No |
+| Initial `VideoSizeChanged` | `*** codec is h264: geometry is (w,h)=(498,1080) (source); (x,y)=(711,0); (w,h)=(498,1080)`. Printed **once** per connection | No |
+| Later `VideoSizeChanged` (rotation) | GStreamer, stderr: `… INFO  h264parse gsth264parse.c:…:gst_h264_parse_update_src_caps:<h264parse0> resolution changed 1920x886`. Also printed for the initial size | No, but needs **`GST_DEBUG=h264parse:4`** |
+| `EngineError` (video) | `GStreamer error (video): d3d11videosink_h264 Output window was closed` | No |
+| `ClientDisconnected` | `raop_rtp_mirror->running is no longer true`, then `Connection closed on socket <n>`. The same pair appears for **Stop Mirroring on the phone**, for closing the video window, and for a connection timeout | No |
+
+- **Resolution changes:** UxPlay itself does **not** log rotation; only the GStreamer `h264parse` INFO line does. **Fallback chosen:** the engine environment adds `GST_DEBUG=h264parse:4`. This costs one or two lines per resolution change. The element name **changes per connection** (`<h264parse0>` on the first connection, `<h264parse2>` after a reconnect), so match on `resolution changed WxH`, not on the element name. Reading the video window's size remains a second fallback. This adds one variable to ARCHITECTURE §10.3; it will be proposed in the F0 results PR (Step 7).
+- **`*** ERROR:` is not an error signal.** Audio prints `*** ERROR: *** invalid ntp_time < gst_audio_pipeline_base_time` dozens of times when audio starts, and mirroring works fine. The parser must not map the generic `*** ERROR:` prefix to `EngineError`.
+- **`-d` isn't needed** for any event above, and it multiplies output (5,963 lines for one short session), so the release profile stays without `-d`.
+- `GST_DEBUG` lines go to stderr and start with a GStreamer timestamp, PID and thread id (`0:00:04.625587200  72816  65932 INFO …`). The parser should match on the category and message, not on column positions.
+- **Phone lock:** the engine printed nothing while the phone was locked (~17 s) or after it was unlocked, and the session stayed connected. Chesen noted "fps dropped, more stutter and more latency" around that point, with `-s 1290x2796@60`. See the trade-off below.
+- **Connection timeout:** after the reconnect step was left waiting, the connection closed on its own after ~3 min, with the same two `ClientDisconnected` lines.
+
+### Resolution trade-off (`-s 1290x2796@60`)
+
+- With `-s 1290x2796@60` the portrait stream is native **1290x2796**, but **landscape is only 1290x596**, because the requested width caps the landscape frame. With the default `-s 1920x1080` the sizes were 498x1080 (portrait) and 1920x886 (landscape).
+- Chesen reported lower fps, more stutter and more latency in this session than in F0.2 run A (default `-s`, rated 5/5). Not measured: this run had no `-FPSdata`.
+- **Decision (Chesen, 2026-12-11): keep the default `-s` (1920x1080).** Smoothness matters more than sharpness, and `-s 1290x2796` made landscape worse than the default. A larger value (e.g. a square `-s 2796x2796@60`) can be tried later if portrait sharpness becomes an issue.
 
 ## F0.4 — Embedding Prototype
 
