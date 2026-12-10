@@ -1,0 +1,282 @@
+# iMirror — Development Plan
+
+> **Revision:** 2 (2026-12-10) · Read [`ARCHITECTURE.md`](ARCHITECTURE.md) first.
+> **Tools:** Antigravity, Codex, Claude Code. Rules for all of them are in [`../AGENTS.md`](../AGENTS.md).
+> **Status legend:** `[ ]` todo · `[~]` in progress · `[x]` done · `[!]` blocked
+
+---
+
+## 1. Overview
+
+| Phase | Goal | Output | Rough effort (3–6 h/day) | Tag |
+|---|---|---|---|---|
+| **F0 — Spike** | Prove the risky assumptions before building anything | `docs/spike-results.md`, recorded logs, decisions D-004/5/6/10 confirmed | 3–4 days | — |
+| **F1 — Foundation** | Solution, CI, Core logic with tests, engine lifecycle, windows without video | App starts, finds the engine, shows the idle phone window with bezel and hover bar | 5–7 days | `v0.1.0` |
+| **F2 — Live mirroring** | Embed the real stream, rotation, presets, recovery | iPhone mirrors at target fps inside the custom window | 6–8 days | `v0.2.0` |
+| **F3 — Polish & ship** | Tray, screenshot, mute, settings, packaging, README | Portable zip release with license notices and a demo GIF | 4–5 days | `v1.0.0` |
+
+**Critical path:** F0.1 → F0.4 → F1.6 → F2.1 → F2.2 → F2.3. Everything else can run in parallel around it.
+
+## 2. Who does what
+
+Starting assignment. Swap roles after a few tasks if one tool clearly does better.
+
+| Tool | Best fit here | Why |
+|---|---|---|
+| **You (Chesen), by hand** | All of F0 (spike), plus final review and merge of every PR | F0 is where you learn how the system actually behaves; agents would hide that. |
+| **Claude Code** (local, Windows) | Win32 / window-model tasks: Native/, WindowEmbedder, ChromeSync, DPI, watchdog | Needs to build *and run* WPF on Windows and iterate on native behavior. |
+| **Antigravity** (local, Windows) | XAML and visual work: IdleView, ChromeWindow visuals, hover bar animation, tray menu | Iterative visual tuning. |
+| **Codex** | iMirror.Core + tests, CI workflow, scripts, docs | Core targets `net10.0`, so it builds and tests on Linux, including in a cloud sandbox. |
+
+### Workflow rules
+
+1. **One task = one branch = one PR.** Branch name: `feat/F1.3-log-parser`, `fix/F2.2-dpi-offset`.
+2. **Run agents in parallel only in separate git worktrees**, and only on tasks marked *parallel-safe* below (they touch different files).
+3. **Author ≠ reviewer.** If Claude Code wrote it, Codex or Antigravity reviews the PR (and vice versa) before you look at it.
+4. **Explain-back before merge.** You write 2–4 sentences in the PR description, in your own words, explaining what the change does and why. If you can't, don't merge yet; ask the agent to explain, then try again.
+5. **Commits:** Conventional Commits, in English. Example: `git commit -m "feat(core): parse client connect and disconnect lines"`.
+6. **Update this file:** the task's checkbox is ticked in the same PR that completes it.
+7. **Spec conflicts:** an agent must not silently change a decision in `ARCHITECTURE.md`. It stops and asks, or opens a separate `docs:` PR proposing the change.
+
+### Prompt template (paste into any of the three tools)
+
+```text
+Read AGENTS.md, docs/ARCHITECTURE.md and docs/PLAN.md.
+Implement task <ID> from docs/PLAN.md, and only that task.
+Work on branch <branch-name>.
+Before writing code, list the files you will create or change and any open question.
+Meet every "Done when" item, run `dotnet build` and `dotnet test`, then summarize
+what you did, what you could not verify (e.g. needs a real iPhone), and how to test it manually.
+```
+
+Review prompt:
+
+```text
+Review the diff of branch <branch-name> against main for task <ID>.
+Check it against AGENTS.md rules and the task's "Done when" list.
+Report: bugs, Win32/DPI mistakes, threading issues, license problems, missing tests.
+Do not rewrite the code; list findings with file and line.
+```
+
+---
+
+## 3. Phase 0 — Spike (by hand)
+
+Goal: replace guesses with measurements. The code here is throwaway (`spike/` branch, never merged). The knowledge goes into `docs/spike-results.md`.
+
+### F0.1 — Build the engine `[ ]`
+- Install MSYS2, open the **UCRT64** shell, follow UxPlay's Windows build section.
+- Build **1.74** (experimental, own mDNS) and **1.73.6** (stable, needs the Bonjour SDK/service).
+- Collect `uxplay.exe` + DLLs into `engine/bin` (use `ntldd -R uxplay.exe` to list them) and the needed GStreamer plugins into `engine/lib/gstreamer-1.0`.
+- **Done when:** both versions start from a plain PowerShell window (not the MSYS2 shell) using only the `engine/` folder, with the environment from ARCHITECTURE §10.3.
+
+### F0.2 — Measure the baseline `[ ]`
+- Run: `.\uxplay.exe -n iMirror -nh -p -fps 60 -FPSdata -vs d3d11videosink -as wasapisink`
+- Record: actual fps (static screen vs scrolling vs video), CPU/GPU, memory, cold start time.
+- Latency: film a stopwatch app on the phone next to the mirror with your phone camera in slow motion. Take 5 samples with the default `-vsync` and 5 with `-vsync no`.
+- Decoder: run once with `$env:GST_DEBUG="2,decodebin*:4"` and note which H.264 decoder was picked (`d3d11h264dec`/`d3d12h264dec` = hardware).
+- **Done when:** numbers are in `spike-results.md`; Q1, Q2 and Q8 are answered.
+
+### F0.3 — Record log fixtures `[ ]`
+- For each scenario, save stdout+stderr to `tests/fixtures/logs/<engine-version>/<scenario>.txt`: start-idle, connect, disconnect-from-phone, phone-locks, rotate-portrait-to-landscape, rotate-back, wifi-drop, second-device-attempt.
+- Do it once without `-d` and once with `-d`.
+- Mark the exact lines that signal each event in `spike-results.md`.
+- **Done when:** Q3 is answered, including the fallback if no line reports resolution changes (options: GStreamer caps lines via `GST_DEBUG`, or reading the video window's size before reparenting).
+
+### F0.4 — Embedding prototype `[ ]`
+- A throwaway ~50-line WPF app: start `uxplay.exe`, wait for connect, find the window with `EnumWindows` + PID, strip styles, `SetParent` into the window, `MoveWindow` to fill it.
+- Try it twice: `AllowsTransparency="True"` and `"False"`. Screenshot both.
+- **Done when:** Q4 is answered with screenshots. If the result contradicts D-004, stop and revisit the architecture before F1.
+
+### F0.5 — Video window behavior `[ ]`
+- Use Spy++ (Visual Studio) or Microsoft's *Accessibility Insights* to record the window class, styles, and when the window appears (on launch vs on connect).
+- Check how long it's visible before your code hides it, what happens on resize (stretch or letterbox), and which `d3d11videosink` properties `-vs` accepts (`fullscreen-toggle-mode`, `force-aspect-ratio`).
+- **Done when:** Q5 and Q6 are answered.
+
+### F0.6 — Audio session `[ ]`
+- While mirroring a video with sound, open the Windows Volume Mixer and check whether `uxplay.exe` has its own entry and can be muted.
+- **Done when:** Q7 is answered.
+
+### F0 exit gate
+- [ ] `docs/spike-results.md` answers Q1–Q8 with evidence.
+- [ ] D-006 (UxPlay version) is decided and pinned in `ARCHITECTURE.md`.
+- [ ] Any decision that F0 contradicted is updated in `ARCHITECTURE.md` (with a short "changed because" note).
+
+**Checkpoint questions — answer in your own words before F1:**
+1. Why can't a layered window show a child HWND from another process?
+2. What exactly does `KILL_ON_JOB_CLOSE` guarantee that `Process.Exited` + `Kill()` can't?
+3. Where in the code will DIP → physical pixel conversion happen, and why only there?
+
+---
+
+## 4. Phase 1 — Foundation → `v0.1.0`
+
+### F1.1 — Solution skeleton `[ ]` · Codex
+- `iMirror.sln`, `src/iMirror.Core` (`net10.0`), `src/iMirror.App` (`net10.0-windows`, WPF), `tests/iMirror.Core.Tests` (xUnit).
+- `Directory.Build.props`: `Nullable=enable`, `TreatWarningsAsErrors=true`, `ImplicitUsings=enable`, latest LangVersion; App sets `EnableWindowsTargeting=true` so it also compiles on Linux.
+- `.gitignore` (VS/Rider/.NET + `engine/`, `*.exe`, `*.dll`, `spike/`), `.editorconfig`, `LICENSE` (MIT), placeholder `README.md`, `THIRD_PARTY_NOTICES.md` stub.
+- **Done when:** `dotnet build` and `dotnet test` pass on Windows and Linux; the App launches an empty window on Windows.
+
+### F1.2 — CI + license guard `[ ]` · Codex · *parallel-safe after F1.1*
+- `.github/workflows/ci.yml` on `windows-latest`: restore, build, test, `dotnet format --verify-no-changes`.
+- `scripts/check-no-binaries.ps1`: fails if `git ls-files` contains `*.exe`, `*.dll`, or anything under `engine/`.
+- **Done when:** CI is green on a PR; a test PR that adds a dummy `.dll` fails CI.
+
+### F1.3 — UxPlay args builder `[ ]` · Codex · *parallel-safe*
+- `UxPlayOptions` record + `UxPlayArgsBuilder` (ARCHITECTURE §10.2). Release vs diagnostic profiles.
+- **Done when:** unit tests cover the default profile, diagnostic profile, a name with spaces/UTF-8, and the `-vs` value with properties quoted correctly.
+
+### F1.4 — UxPlay log parser `[ ]` · Codex · *parallel-safe* · depends on F0.3
+- `EngineEvent` types + `UxPlayLogParser` built **only** from `tests/fixtures/logs/`.
+- **Done when:** every fixture file has a test asserting the exact event sequence; unknown lines produce no event; the parser never throws on random input (one fuzz-style test with garbage lines).
+
+### F1.5 — State machine + layout math `[ ]` · Codex · *parallel-safe*
+- `MirrorStateMachine` exactly as in ARCHITECTURE §11 (pure; time passed in for backoff).
+- `LayoutCalculator` + `DpiMath`: presets, portrait/landscape, corner radius ratio, chrome margin, physical px rounding.
+- **Done when:** every arrow in the state diagram has a test; layout tests at 100/125/150/175% DPI and on both orientations, with expected rects written out by hand in the test.
+
+### F1.6 — Native layer `[ ]` · Claude Code · depends on F1.1
+- Add `Microsoft.Windows.CsWin32`, `NativeMethods.txt` with only the APIs we need.
+- `JobObject` (create, set `KILL_ON_JOB_CLOSE`, assign, `SafeHandle` disposal), `WinEventHook` wrapper (keeps its delegate alive!), `DwmHelper` (corner preference).
+- **Done when:** a small manual test proves that killing iMirror from Task Manager also kills a child `notepad.exe` started through `JobObject`.
+
+### F1.7 — Engine locator + process service `[ ]` · Claude Code · depends on F1.3, F1.4, F1.6
+- `EngineLocator` (§8.2), `UxPlayProcessService` (§10.3–10.5): isolated env, async line reading, parser, events, restart with backoff.
+- Generic host + DI + Serilog file logging (`%LOCALAPPDATA%\iMirror\logs\`), set up in `App.xaml.cs`.
+- **Done when:** with the real engine, the log shows `ServerReady` → `ClientConnected` → `ClientDisconnected` when you connect/disconnect the phone (video may still open in its own window; that's fine for F1); killing `uxplay.exe` by hand triggers `Recovering` and a restart.
+
+### F1.8 — HostWindow + ChromeWindow without video `[ ]` · Antigravity (visuals) + Claude Code (Win32 parts) · depends on F1.5, F1.6
+- HostWindow: non-layered, region-clipped phone shape, `IdleView`.
+- ChromeWindow: owned, layered, shadow + titanium ring + hover bar (buttons wired to commands, some disabled until F2/F3), click-through toggling, cursor polling, drag forwarding, position sync (§9.3–9.6).
+- `MainViewModel` bound to state: status text for `EngineMissing`, `Starting`, `Advertising`, `Error`.
+- **Done when:** the idle phone window looks right at 100% and 150% DPI, the ring hides the region edge (zoom into a screenshot), the bar appears/disappears on hover, clicking the shadow area passes through to the desktop, dragging moves both windows together, minimize/restore works.
+
+### F1 exit gate
+- [ ] CI green; `dotnet test` covers Core.
+- [ ] Manual checklist §7 items M1–M6 pass.
+- [ ] Tag `v0.1.0`.
+
+**Checkpoint questions:**
+1. Why does the hover logic poll the cursor instead of using WPF `MouseEnter`?
+2. What happens to the `WinEventHook` callback if its delegate gets garbage-collected?
+3. Walk through what the state machine does when the engine dies during `Streaming`.
+
+---
+
+## 5. Phase 2 — Live mirroring → `v0.2.0`
+
+### F2.1 — Video window locator `[ ]` · Claude Code
+- WinEvent hook + `EnumWindows` fallback, matched on PID + class name from F0.5, 5 s timeout (§10.6).
+- **Done when:** on connect, the HWND is found in < 200 ms in 10/10 attempts (log the timing).
+
+### F2.2 — Embedder `[ ]` · Claude Code · depends on F2.1
+- Hide → strip styles → `SetParent` → fill client area (physical px) → show. Clean detach on disconnect; the idle view comes back.
+- **Done when:** live video shows inside the phone window with no stray top-level window remaining; no visible flash longer than one frame (check with a screen recording); 10 connect/disconnect cycles without leaks (GDI/USER object counts in Task Manager stay flat).
+
+### F2.3 — Rotation and relayout `[ ]` · Claude Code · depends on F2.2, F1.4
+- On `VideoSizeChanged` (or the fallback chosen in F0.3): recompute layout, resize the host around its center (clamped to the work area), update the region and chrome.
+- **Done when:** rotating the phone switches portrait ↔ landscape with no letterboxing and no misaligned ring at 100/125/150%.
+
+### F2.4 — Drag / sync polish `[ ]` · Claude Code
+- Measure overlay lag while dragging fast. If visible, implement the alternative from ARCHITECTURE §9.6 and keep whichever looks better.
+- **Done when:** no visible gap between ring and video while dragging (screen recording at 60 fps, check frame by frame).
+
+### F2.5 — Size presets + topmost `[ ]` · Antigravity · *parallel-safe with F2.4*
+- Small/Medium/Large buttons in the hover bar; pin toggles `Topmost` on both windows.
+- **Done when:** presets resize correctly on a 1080p and a 1440p/4K monitor; pin state survives minimize/restore.
+
+### F2.6 — Multi-monitor DPI `[ ]` · Claude Code
+- Handle `DpiChanged` when dragging between monitors with different scaling.
+- **Done when:** M9 in the manual checklist passes.
+
+### F2.7 — Watchdog + recovery `[ ]` · Claude Code
+- §10.7 watchdog; engine crash while streaming → detach, `Recovering`, restart, idle view, the phone can reconnect.
+- **Done when:** killing `uxplay.exe` mid-stream never freezes the UI and the app is ready again within 3 s; suspending `uxplay.exe` (Resource Monitor → Suspend process) triggers the watchdog instead of a frozen UI.
+
+### F2.8 — Performance check `[ ]` · You
+- Repeat F0.2 measurements through iMirror.
+- **Done when:** fps and latency are within the targets in ARCHITECTURE §3 compared to the F0 baseline; results added to `spike-results.md`.
+
+### F2 exit gate
+- [ ] Manual checklist M1–M12 pass.
+- [ ] Tag `v0.2.0`.
+
+**Checkpoint questions:**
+1. Why is the region set on the HostWindow and not on the video window?
+2. What does `SendMessageTimeout` with `SMTO_ABORTIFHUNG` protect us from?
+3. Explain the rotation flow from the log line to the new window size.
+
+---
+
+## 6. Phase 3 — Polish & ship → `v1.0.0`
+
+### F3.1 — Tray `[ ]` · Antigravity
+- `H.NotifyIcon.Wpf`; close button hides to tray; tray menu per ARCHITECTURE §12; auto-show on connect.
+- **Done when:** close → app keeps advertising; phone connects → window appears; Quit kills the engine (check Task Manager).
+
+### F3.2 — Mute `[ ]` · Claude Code
+- `AudioSessionService` per §12.
+- **Done when:** mute persists across reconnects and across an output device change (plug/unplug headphones).
+
+### F3.3 — Screenshot `[ ]` · Claude Code
+- Approach A, fall back to B if A returns black frames (§12).
+- **Done when:** screenshots in portrait and landscape match the stream resolution, aren't black, and don't include the bezel or hover bar.
+
+### F3.4 — Settings persistence `[ ]` · Codex (model/store) + Antigravity (wiring)
+- **Done when:** preset, pin, mute and last position (per monitor) are restored on next launch; a corrupted JSON file falls back to defaults with a log warning.
+
+### F3.5 — Firewall & first run `[ ]` · Claude Code
+- First run: if the engine starts but the phone can't see "iMirror", show a hint. Optional "Fix firewall" button that runs (elevated, after asking the user):
+  `netsh advfirewall firewall add rule name="iMirror (UxPlay)" dir=in action=allow program="<full path to uxplay.exe>" enable=yes profile=private`
+- **Done when:** on a fresh Windows user profile, a non-technical user can connect by following only the on-screen text.
+
+### F3.6 — Engine build script `[ ]` · Codex
+- `scripts/build-engine.sh` automates F0.1 for the pinned version: install packages, clone the tag, build, collect DLLs and plugins, write `ENGINE_VERSION.txt` and `LICENSES/`.
+- **Done when:** a clean MSYS2 install + this script produces an `engine/` folder that works with iMirror.
+
+### F3.7 — Packaging `[ ]` · Codex
+- `dotnet publish` framework-dependent `win-x64` (decide self-contained vs framework-dependent by zip size; document why) + `engine/` → `iMirror-v1.0.0-win-x64.zip`.
+- `THIRD_PARTY_NOTICES.md` complete (UxPlay GPL-3.0 with source link to the exact tag, GStreamer LGPL, FFmpeg, every NuGet package).
+- **Done when:** the zip runs on a clean Windows 11 machine/VM; license files are inside the zip.
+
+### F3.8 — README + demo `[ ]` · You + any agent
+- README: what it is, GIF, requirements, install, troubleshooting (firewall, same Wi-Fi network, VPN), architecture summary + link, license section explaining the MIT/GPL split.
+- Demo GIF: connect → rotate → preset change → screenshot.
+- **Done when:** someone who has never seen the project can install and use it from the README alone (ask a friend).
+
+### F3 exit gate / release checklist
+- [ ] Manual checklist §7 fully passes on a clean VM.
+- [ ] No binaries in git history (`check-no-binaries.ps1` + `git log --stat` spot check).
+- [ ] GitHub Release `v1.0.0` with zip, SHA-256 checksum and release notes.
+- [ ] LinkedIn/portfolio post drafted.
+
+**Checkpoint questions:**
+1. If someone asks "is your app GPL now because it ships uxplay.exe?", what's your answer and why?
+2. What would you change first if you rewrote this with in-process rendering in v2?
+
+---
+
+## 7. Manual test checklist
+
+Run on Windows 11 with a real iPhone. Record pass/fail in the PR for the tasks that affect it.
+
+| # | Scenario | Expected |
+|---|---|---|
+| M1 | Launch without `engine/` | Clear "engine missing" message, no crash |
+| M2 | Launch with engine | "iMirror" appears in the iPhone's Screen Mirroring list within 2 s |
+| M3 | Hover top edge / leave | Bar fades in / out; buttons respond |
+| M4 | Click on shadow area | Click goes to the window behind |
+| M5 | Drag window fast | Ring and video stay aligned |
+| M6 | Minimize / restore | Both windows hide/show together |
+| M7 | Connect phone | Video appears inside the phone frame; no stray window |
+| M8 | Rotate phone | Window switches orientation, no black bars |
+| M9 | Drag between 100% and 150% monitors | Ring, region and video stay aligned |
+| M10 | Disconnect from phone | Idle screen returns; can reconnect |
+| M11 | Kill `uxplay.exe` mid-stream | UI stays responsive; ready again within 3 s |
+| M12 | Lock phone while mirroring | Handled like disconnect or pause; no crash |
+| M13 | Close button → tray → phone connects | Window reappears with video |
+| M14 | Quit from tray | No `uxplay.exe` left in Task Manager |
+| M15 | Kill iMirror from Task Manager | No `uxplay.exe` left (Job Object) |
+| M16 | Screenshot portrait + landscape | Correct PNGs in `Pictures\iMirror` |
+| M17 | Mute, reconnect, swap headphones | Still muted |
+| M18 | Relaunch app | Preset, pin, mute, position restored |
