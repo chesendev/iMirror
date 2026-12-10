@@ -17,7 +17,7 @@
 - **Pinned commit:** `248d3c270addc999dca151b765c7ba4868627d46` (2026-12-10)
 - **Source URL:** `https://github.com/FDH2/UxPlay/tree/248d3c270addc999dca151b765c7ba4868627d46`
 - **Service discovery:** Built-in minimal `mDNSResponder` (`lib/mdnsd`), compiled by default without Apple Bonjour SDK or Bonjour service.
-- **Doc note (for D-006 update after F0):** The latest tagged stable release on `FDH2/UxPlay` is **`v1.73.7`** (2026-09-04), not `v1.73.6` as currently written in `ARCHITECTURE.md` and `PLAN.md`. `v1.73.7` was not built because 1.74 built and mirrored cleanly without Bonjour.
+- **Doc note (for D-006 update after F0):** The latest tagged stable release on `FDH2/UxPlay` is **`v1.73.7`** (2026-09-04) (the docs said `v1.73.6`; corrected after F0.1). `v1.73.7` was not built because 1.74 built and mirrored cleanly without Bonjour.
 
 ### 2. MSYS2 UCRT64 Package Versions
 

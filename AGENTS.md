@@ -15,6 +15,7 @@ iMirror: a Windows 11 app that mirrors an iPhone over AirPlay in a frameless, ph
 4. **No guessed log formats.** `UxPlayLogParser` rules must come from files in `tests/fixtures/logs/`. If a needed fixture is missing, stop and ask.
 5. **Don't touch the window model casually.** `HostWindow` must stay non-layered (`AllowsTransparency="False"`). Only `ChromeWindow` is layered. Don't add `DropShadowEffect`, `BlurEffect` or `AllowsTransparency` to `HostWindow`.
 6. **English only** in code, comments, commit messages, and commands.
+7. **Agents cannot see the screen, and some agents run on an isolated desktop.** Never claim GUI behavior works; give the user a runnable script and ask them to confirm.
 
 ## Stack
 

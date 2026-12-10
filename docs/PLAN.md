@@ -1,6 +1,6 @@
 # iMirror — Development Plan
 
-> **Revision:** 2 (2026-12-10) · Read [`ARCHITECTURE.md`](ARCHITECTURE.md) first.
+> **Revision:** 3 (2026-12-10) · Read [`ARCHITECTURE.md`](ARCHITECTURE.md) first.
 > **Tools:** Antigravity, Codex, Claude Code. Rules for all of them are in [`../AGENTS.md`](../AGENTS.md).
 > **Status legend:** `[ ]` todo · `[~]` in progress · `[x]` done · `[!]` blocked
 
@@ -23,8 +23,8 @@ Starting assignment. Swap roles after a few tasks if one tool clearly does bette
 
 | Tool | Best fit here | Why |
 |---|---|---|
-| **You (Chesen), by hand** | All of F0 (spike), plus final review and merge of every PR | F0 is where you learn how the system actually behaves; agents would hide that. |
-| **Claude Code** (local, Windows) | Win32 / window-model tasks: Native/, WindowEmbedder, ChromeSync, DPI, watchdog | Needs to build *and run* WPF on Windows and iterate on native behavior. |
+| **You (Chesen)** | iPhone actions during test sessions, confirming all visual/GUI results, final review and merge of every PR | Agents can't see the screen (AGENTS.md rule 7), so a human confirms every visual result and owns every merge. |
+| **Claude Code** (local, Windows) | Author of the F0 test scripts and analyst of the spike logs; Win32 / window-model tasks: Native/, WindowEmbedder, ChromeSync, DPI, watchdog | Needs to build *and run* things on Windows from your terminal and iterate on native behavior. |
 | **Antigravity** (local, Windows) | XAML and visual work: IdleView, ChromeWindow visuals, hover bar animation, tray menu | Iterative visual tuning. |
 | **Codex** | iMirror.Core + tests, CI workflow, scripts, docs | Core targets `net10.0`, so it builds and tests on Linux, including in a cloud sandbox. |
 
@@ -60,20 +60,28 @@ Do not rewrite the code; list findings with file and line.
 
 ---
 
-## 3. Phase 0 — Spike (by hand)
+## 3. Phase 0 — Spike (scripted)
 
-Goal: replace guesses with measurements. The code here is throwaway (`spike/` branch, never merged). The knowledge goes into `docs/spike-results.md`.
+Goal: replace guesses with measurements. The code here is throwaway: it lives in the gitignored `spike/` folder and is never committed. The knowledge goes into `docs/spike-results.md`; recorded log fixtures go into `tests/fixtures/logs/`.
 
-### F0.1 — Build the engine `[ ]`
+How F0 works:
+- **Claude Code writes the scripts.** Each F0 task gets a PowerShell script under `spike/` that writes its logs to `spike/logs/`. Chesen runs it, or Claude Code runs it from Chesen's own terminal so windows open on the interactive desktop.
+- **Chesen only does the iPhone actions and reports what they see.** Claude Code analyzes `spike/logs/` and writes the results.
+- **Every visual/GUI result is confirmed by Chesen.** Never record a window or visual as working based only on logs (AGENTS.md rule 7).
+- **Batch test sessions.** As few sessions as possible; each phone action is a numbered step, written in Turkish. Code, comments, commits, scripts and docs stay in English.
+- **Time-boxed.** Prefer the simplest path that answers the question.
+
+### F0.1 — Build the engine `[x]`
 - Install MSYS2, open the **UCRT64** shell, follow UxPlay's Windows build section.
-- Build **1.74** (experimental, own mDNS) and **1.73.6** (stable, needs the Bonjour SDK/service).
+- Build **1.74** (experimental, own mDNS) and, if needed, **1.73.7** (stable, needs the Bonjour SDK/service).
+- **Result:** 1.74 from `master` at `248d3c2` built and mirrored cleanly, so 1.73.7 was not built. Pinned in D-006; see `spike-results.md`.
 - Collect `uxplay.exe` + DLLs into `engine/bin` (use `ntldd -R uxplay.exe` to list them) and the needed GStreamer plugins into `engine/lib/gstreamer-1.0`.
 - **Done when:** both versions start from a plain PowerShell window (not the MSYS2 shell) using only the `engine/` folder, with the environment from ARCHITECTURE §10.3.
 
 ### F0.2 — Measure the baseline `[ ]`
 - Run: `.\uxplay.exe -n iMirror -nh -p -fps 60 -FPSdata -vs d3d11videosink -as wasapisink`
 - Record: actual fps (static screen vs scrolling vs video), CPU/GPU, memory, cold start time.
-- Latency: film a stopwatch app on the phone next to the mirror with your phone camera in slow motion. Take 5 samples with the default `-vsync` and 5 with `-vsync no`.
+- Latency: film a stopwatch app on the phone next to the mirror with a second camera in slow motion. Take 5 samples with the default `-vsync` and 5 with `-vsync no`.
 - Decoder: run once with `$env:GST_DEBUG="2,decodebin*:4"` and note which H.264 decoder was picked (`d3d11h264dec`/`d3d12h264dec` = hardware).
 - **Done when:** numbers are in `spike-results.md`; Q1, Q2 and Q8 are answered.
 
@@ -85,21 +93,21 @@ Goal: replace guesses with measurements. The code here is throwaway (`spike/` br
 
 ### F0.4 — Embedding prototype `[ ]`
 - A throwaway ~50-line WPF app: start `uxplay.exe`, wait for connect, find the window with `EnumWindows` + PID, strip styles, `SetParent` into the window, `MoveWindow` to fill it.
-- Try it twice: `AllowsTransparency="True"` and `"False"`. Screenshot both.
-- **Done when:** Q4 is answered with screenshots. If the result contradicts D-004, stop and revisit the architecture before F1.
+- Try it twice: `AllowsTransparency="True"` and `"False"` (switchable by a command-line flag). Chesen runs both and reports what they see.
+- **Done when:** Q4 is answered, confirmed by Chesen for both modes. If the result contradicts D-004, stop and revisit the architecture before F1.
 
 ### F0.5 — Video window behavior `[ ]`
-- Use Spy++ (Visual Studio) or Microsoft's *Accessibility Insights* to record the window class, styles, and when the window appears (on launch vs on connect).
-- Check how long it's visible before your code hides it, what happens on resize (stretch or letterbox), and which `d3d11videosink` properties `-vs` accepts (`fullscreen-toggle-mode`, `force-aspect-ratio`).
+- The F0.4 prototype logs the window class, styles, and when the window appears (on launch vs on connect).
+- From those logs: how long it's visible before the prototype hides it. Chesen confirms visually what happens on resize (stretch or letterbox), and which `d3d11videosink` properties `-vs` accepts (`fullscreen-toggle-mode`, `force-aspect-ratio`).
 - **Done when:** Q5 and Q6 are answered.
 
 ### F0.6 — Audio session `[ ]`
-- While mirroring a video with sound, open the Windows Volume Mixer and check whether `uxplay.exe` has its own entry and can be muted.
+- While mirroring a video with sound, Chesen follows Claude Code's checklist in the Windows Volume Mixer to check whether `uxplay.exe` has its own entry and can be muted.
 - **Done when:** Q7 is answered.
 
 ### F0 exit gate
 - [ ] `docs/spike-results.md` answers Q1–Q8 with evidence.
-- [ ] D-006 (UxPlay version) is decided and pinned in `ARCHITECTURE.md`.
+- [x] D-006 (UxPlay version) is decided and pinned in `ARCHITECTURE.md`.
 - [ ] Any decision that F0 contradicted is updated in `ARCHITECTURE.md` (with a short "changed because" note).
 
 **Checkpoint questions — answer in your own words before F1:**
@@ -231,13 +239,18 @@ Goal: replace guesses with measurements. The code here is throwaway (`spike/` br
 - **Done when:** on a fresh Windows user profile, a non-technical user can connect by following only the on-screen text.
 
 ### F3.6 — Engine build script `[ ]` · Codex
-- `scripts/build-engine.sh` automates F0.1 for the pinned version: install packages, clone the tag, build, collect DLLs and plugins, write `ENGINE_VERSION.txt` and `LICENSES/`.
+- `scripts/build-engine.sh` automates F0.1 for the pinned version: install packages, clone the pinned commit (D-006), build, collect DLLs and plugins, write `ENGINE_VERSION.txt` and `LICENSES/`. A draft already exists from F0.1.
 - **Done when:** a clean MSYS2 install + this script produces an `engine/` folder that works with iMirror.
+- **Open items (from the PR #3 review):**
+  - [ ] `pacman -Qoq` under `set -euo pipefail` can abort the script silently on a path no package owns; handle that case explicitly.
+  - [ ] MSYS2 packages are not pinned, so a rebuild can pull a different GStreamer/FFmpeg. Pin them, or document the drift and record versions in `ENGINE_VERSION.txt`.
 
 ### F3.7 — Packaging `[ ]` · Codex
 - `dotnet publish` framework-dependent `win-x64` (decide self-contained vs framework-dependent by zip size; document why) + `engine/` → `iMirror-v1.0.0-win-x64.zip`.
-- `THIRD_PARTY_NOTICES.md` complete (UxPlay GPL-3.0 with source link to the exact tag, GStreamer LGPL, FFmpeg, every NuGet package).
+- `THIRD_PARTY_NOTICES.md` complete (UxPlay GPL-3.0 with source link to the exact commit, GStreamer LGPL, FFmpeg, every NuGet package).
 - **Done when:** the zip runs on a clean Windows 11 machine/VM; license files are inside the zip.
+- **Open item (from the PR #3 review):**
+  - [ ] FFmpeg accounts for 127 of the 135 engine DLLs (~183 MB). Video is hardware-decoded (`d3d12h264dec`), so libav is only needed for AAC-ELD/ALAC audio. Investigate a slimmer audio path (e.g. a minimal FFmpeg build or a different decoder) to shrink the zip.
 
 ### F3.8 — README + demo `[ ]` · You + any agent
 - README: what it is, GIF, requirements, install, troubleshooting (firewall, same Wi-Fi network, VPN), architecture summary + link, license section explaining the MIT/GPL split.
