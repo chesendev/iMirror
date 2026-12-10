@@ -429,3 +429,7 @@ FodyWeavers.xsd
 engine*/
 spike/
 
+
+# UxPlay log fixtures are test data (the VS rules above ignore logs/ and debug/ folders)
+!/tests/fixtures/logs/
+!/tests/fixtures/logs/**/debug/
