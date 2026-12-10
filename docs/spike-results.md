@@ -17,7 +17,7 @@
 - **Pinned commit:** `248d3c270addc999dca151b765c7ba4868627d46` (2026-12-10)
 - **Source URL:** `https://github.com/FDH2/UxPlay/tree/248d3c270addc999dca151b765c7ba4868627d46`
 - **Service discovery:** Built-in minimal `mDNSResponder` (`lib/mdnsd`), compiled by default without Apple Bonjour SDK or Bonjour service.
-- **Doc note (for D-006 update after F0):** The latest tagged stable release on `FDH2/UxPlay` is **`v1.73.7`** (2026-09-04), not `v1.73.6` as currently written in `ARCHITECTURE.md` and `PLAN.md`. `v1.73.7` was not built because 1.74 built and mirrored cleanly without Bonjour.
+- **Doc note (for D-006 update after F0):** The latest tagged stable release on `FDH2/UxPlay` is **`v1.73.7`** (2026-09-04) (the docs said `v1.73.6`; corrected after F0.1). `v1.73.7` was not built because 1.74 built and mirrored cleanly without Bonjour.
 
 ### 2. MSYS2 UCRT64 Package Versions
 
@@ -64,6 +64,7 @@ Results:
 - `gst-inspect-1.0` against the isolated plugin directory confirmed all required elements (`d3d11videosink`, `h264parse`, `d3d11h264dec`, `avdec_h264`, `decodebin`, `wasapisink`, `avdec_aac`, `avdec_alac`).
 - `"iMirror"` appeared in the iPhone's Control Center → Screen Mirroring list without Bonjour.
 - On the user's interactive desktop (`WinSta0\Default`), the video window opened cleanly and live mirroring worked, including portrait ↔ landscape rotation.
+- **Latency (subjective, Chesen):** no noticeable latency between the phone and the mirror window. Not measured with a stopwatch; that measurement was dropped and the §3 target is now subjective.
 
 ### 5. Problems Hit & How They Were Solved
 

@@ -1,6 +1,6 @@
 # iMirror — Architecture
 
-> **Status:** v1 design, revision 2 (2026-12-10). Supersedes the v0 draft.
+> **Status:** v1 design, revision 3 (2026-12-10). Supersedes the v0 draft.
 > **Owner:** Chesen ([@chesendev](https://github.com/chesendev))
 > **Companion docs:** [`PLAN.md`](PLAN.md) (tasks and phases), [`../AGENTS.md`](../AGENTS.md) (rules for coding agents)
 
@@ -33,7 +33,7 @@ All of these are **measured** (method in `PLAN.md`, F0.2), not assumed. If F0 sh
 | Metric | Target | How it's measured |
 |---|---|---|
 | Frame rate | 60 fps sustained during motion | UxPlay `-FPSdata` output |
-| Glass-to-glass latency | Baseline set in F0; v1 must not regress it by more than 20 ms | Slow-motion video of a stopwatch on the phone and the mirror side by side |
+| Glass-to-glass latency | No noticeable latency compared to running `uxplay.exe` standalone, judged by Chesen | Side-by-side visual check by Chesen (no stopwatch measurement; see `spike-results.md` F0.1) |
 | Video decoding | Hardware (D3D11/D3D12 decoder element) | `GST_DEBUG` output shows which decoder was picked |
 | App memory (iMirror.App only, engine excluded) | ≤ 150 MB working set while streaming | Task Manager / `dotnet-counters` |
 | App CPU, idle | < 1% | Task Manager |
@@ -48,7 +48,7 @@ All of these are **measured** (method in `PLAN.md`, F0.2), not assumed. If F0 sh
 | D-003 | UxPlay runs **out-of-process** as `uxplay.exe` | Keeps the GPL-3.0 engine as a separate program (no linking), so our code stays MIT. Also isolates engine crashes. | Accepted |
 | D-004 | **Two-window model:** non-layered `HostWindow` holds the video; layered `ChromeWindow` overlay draws the bezel, shadow and hover bar | A WPF window with `AllowsTransparency="True"` is a layered window and cannot show an embedded child HWND. The WPF airspace rule also blocks drawing WPF content over the video. See §9. | Accepted (verify in F0.4) |
 | D-005 | Rounded corners: `SetWindowRgn` on the **HostWindow** (not on the video child); its jagged edge is hidden under the anti-aliased bezel ring drawn by `ChromeWindow` | A window region clips all child windows, and the overlay ring covers the aliasing. | Accepted (tune in F2) |
-| D-006 | UxPlay version | **1.74** includes its own mDNS, so no Bonjour dependency, but it is labeled experimental. **1.73.6** is the latest stable point release but needs the Bonjour SDK/service. | **Pending F0.1** — prefer 1.74 if stable in testing |
+| D-006 | UxPlay version: **1.74 from `master`, pinned to full SHA `248d3c270addc999dca151b765c7ba4868627d46`** (no `v1.74` tag exists). Fallback: **v1.73.7** + Bonjour SDK. | 1.74 includes its own mDNS, so no Bonjour dependency. It is labeled experimental, but in F0.1 it built cleanly in MSYS2 UCRT64 and mirrored an iPhone 15 Pro Max, rotation included ([`spike-results.md`](spike-results.md) F0.1). v1.73.7 is the latest stable tag but needs the Bonjour SDK/service. | Accepted (F0.1) |
 | D-007 | P/Invoke via **Microsoft.Windows.CsWin32** source generator | Generated, correct signatures and `SafeHandle`s; fewer hand-written (or agent-hallucinated) declarations. | Accepted |
 | D-008 | Screen recording moved to v1.1 | Recording needs a second capture/encode pipeline; it doesn't serve the core v1 promise. | Accepted |
 | D-009 | Split into **iMirror.Core** (`net10.0`, no Windows APIs) and **iMirror.App** (`net10.0-windows`) | Pure logic (args, log parsing, state machine, layout math) becomes unit-testable on any OS, including cloud coding agents and Linux CI runners. | Accepted |
@@ -64,13 +64,13 @@ All of these are **measured** (method in `PLAN.md`, F0.2), not assumed. If F0 sh
 | `DropShadowEffect` on the main window | Shadow is drawn by ChromeWindow | Same reason |
 | Acrylic/blur hover bar | Dark tint in v1, blur is stretch | D-011 |
 | `SetWindowRgn` on the video HWND | Region on HostWindow; seam hidden under the bezel | D-005 |
-| Windows Bonjour service | Not needed with UxPlay 1.74 | D-006 (pending) |
+| Windows Bonjour service | Not needed: UxPlay 1.74 (pinned SHA) has its own mDNS | D-006 |
 | "60 FPS" stated as a fact | 60 fps is a target; UxPlay must be started with `-fps 60` (default max is 30) | §10.2 |
 | `DragMove()` in the overlay | Overlay forwards the drag to HostWindow (`WM_NCLBUTTONDOWN` + `HTCAPTION`); overlay follows | Moving the overlay alone would leave the video behind (§9.6) |
 | `EnumWindows` polling | WinEvent hook + EnumWindows fallback | D-010 |
 | Single project | Core + App + Tests | D-009 |
 | Recording in Phase 3 | v1.1 | D-008 |
-| No prebuilt engine mentioned | `uxplay.exe` must be **built from source in MSYS2**; a build script lives in `scripts/` | UxPlay doesn't publish Windows binaries |
+| No prebuilt engine mentioned | `uxplay.exe` must be **built from source in MSYS2** at the pinned commit (D-006); a build script lives in `scripts/` | UxPlay doesn't publish Windows binaries |
 
 ## 6. System overview
 
@@ -333,16 +333,16 @@ stateDiagram-v2
 ## 13. Licensing and distribution
 
 - Our code: MIT. **No UxPlay/GStreamer/FFmpeg source or binaries in the repo.** CI fails if any `*.exe`/`*.dll` is tracked.
-- `scripts/build-engine.sh` (our own script, MIT) reproduces the engine from the pinned UxPlay tag in MSYS2 UCRT64.
-- **Release zip includes the engine, so GPL/LGPL obligations apply to the release:** ship `engine/LICENSES/`, `THIRD_PARTY_NOTICES.md`, `ENGINE_VERSION.txt` with exact source URLs/tags, and keep the build script public. UxPlay is only ever executed as a separate program.
+- `scripts/build-engine.sh` (our own script, MIT) reproduces the engine from the pinned UxPlay commit (D-006) in MSYS2 UCRT64.
+- **Release zip includes the engine, so GPL/LGPL obligations apply to the release:** ship `engine/LICENSES/`, `THIRD_PARTY_NOTICES.md`, `ENGINE_VERSION.txt` with exact source URLs and commit SHAs, and keep the build script public. UxPlay is only ever executed as a separate program.
 - Avoid NuGet packages with non-permissive or commercial licenses (e.g. FluentAssertions v8+). Use xUnit asserts or Shouldly.
 
 ## 14. Risks and open questions (answered in F0)
 
 | # | Question / risk | Answered by |
 |---|---|---|
-| Q1 | Is UxPlay 1.74 stable enough on Windows, or do we pin 1.73.6 + Bonjour? | F0.1, F0.2 |
-| Q2 | Do we really get ~60 fps, and what is the latency with default `-vsync` vs `-vsync no`? | F0.2 |
+| Q1 | Is UxPlay 1.74 stable enough on Windows, or do we pin 1.73.7 + Bonjour? | **Answered (F0.1):** 1.74 is pinned (D-006). F0.2 re-checks stability under load. |
+| Q2 | Do we really get ~60 fps, and does `-vsync no` look smoother than the default `-vsync`? | F0.2 |
 | Q3 | Which log lines mark connect, disconnect and resolution change? Is `-d` needed to see them? If no resolution line exists, what's the fallback? | F0.3 |
 | Q4 | Does the embedded HWND render inside a non-layered WPF window, and fail inside a layered one, as expected? | F0.4 |
 | Q5 | Video window class name; does it appear before connection; how long is it visible before we can hide it; how does it behave on resize? | F0.5 |
