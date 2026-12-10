@@ -93,7 +93,61 @@ Captured from `spike/logs/connect-debug.txt` and `spike/logs/connect-visible.txt
 
 ## F0.2 — Baseline Measurements
 
-_Pending._
+**Date:** 2026-12-10 · **Script:** `spike/f02-matrix.ps1` (gitignored) · **Log:** `spike/logs/f02-A.txt`
+**Host:** Windows 11 Pro 10.0.26300, 16 logical CPUs, AMD Radeon 780M (iGPU) + NVIDIA RTX 4060 Laptop GPU, on AC power.
+
+### Scope (reduced on purpose)
+
+The plan was a matrix: three decoder/sink pipelines (A/B/C), three `-s` sizes, and `-vsync no`. Only **run A** was measured. Chesen rated it 5/5 for smoothness and sharpness ("perfect") and chose to stop there instead of measuring the rest (time-boxed project).
+
+- **B** (`d3d11h264dec` + `d3d11convert` + `d3d11videosink`) and **C** (`d3d12h264dec` + `d3d12convert` + `d3d12videosink`): not measured. The B attempt never connected and its rating is discarded.
+- **`-s` variants:** not measured. Chesen chose the phone's native resolution, `-s 1290x2796@60`, as the default.
+- **`-vsync no`:** not measured. Not needed, since the default looked perfectly smooth.
+
+### Run A: `-n iMirror -nh -p -fps 60 -FPSdata -vs d3d11videosink -as wasapisink`
+
+Measured over the 117 s between "mirror window visible" and "test done" (scrolling, video playback, one rotation to landscape). Default `-s` (1920x1080).
+
+| Metric | Result | Source |
+|---|---|---|
+| Decoder | **`d3d12h264dec`** (hardware), picked by `decodebin` | GStreamer element name `d3d12h264dec0` in the log |
+| Frames sent by the phone | avg **54.6 fps**, max 61; `encoderCurrentFPS` = 60 throughout | `-FPSdata` (`sentFramesAvg`), 126 one-second reports |
+| Drops | `sinkOverflowDropFPS` avg 0.05, `encoderDropFPS` avg 0.04 | `-FPSdata` |
+| Decoder QoS drops | 37, all in the first 10 s after connecting, none afterwards | GStreamer WARN `Dropping frame due to QoS` |
+| Network | RTT avg 15 ms (6–46), loss ≈ 0 | `-FPSdata` (`rttAvg`, `lossAvg`) |
+| Engine CPU | avg **1.2 %** of the whole machine | process CPU time, sampled every ~2 s |
+| Engine GPU | ~3–4 % 3D + ~5–7 % video decode, all on the **AMD iGPU** | per-process GPU engine counters |
+| Engine memory | ~182 MB idle, ~260 MB streaming, peak 321 MB working set | `WorkingSet64` |
+| Time to window | phone connected 4.5 s after engine start; window up within seconds | log timestamps + Chesen |
+| Smoothness / sharpness | **5 / 5** ("perfect") | Chesen |
+| Latency | no noticeable latency (subjective, see F0.1) | Chesen |
+
+Frame rate dips (40–45 fps in some 10 s windows) match idle moments on the phone. iOS sends fewer frames when the screen doesn't change (`beforeEncoderFPS` drops at the same time), so they don't mean the engine is losing frames.
+
+**Stream geometry:** with the default `-s 1920x1080`, the portrait stream is **498x1080** and the landscape stream is **1920x886** (19.5:9). Each orientation change is logged by GStreamer `h264parse` at INFO level (`resolution changed 1920x886`); UxPlay's own `geometry is …` line appears only once, at connect. See F0.3 / Q3.
+
+### Recommended default launch arguments
+
+```text
+-n iMirror -nh -p -fps 60 -vs d3d11videosink -s 1290x2796@60 -as wasapisink
+```
+
+- Pipeline A is kept: hardware decode, ~1 % CPU, judged perfect. B/C might save a GPU copy, but nothing visible needs fixing.
+- **`-s 1290x2796@60` is Chesen's choice and has not been measured.** UxPlay's README says the client sizes the stream from the requested *height*, so portrait should come in near native 1290x2796 instead of 498x1080. F0.3 records with these arguments, so it doubles as a first check that they work. If they cause stutter or high GPU load, fall back to the default `-s`.
+- Default `-vsync` is kept.
+- The `-vs` sink properties (`fullscreen-toggle-mode`, `force-aspect-ratio`) are added after F0.5.
+
+### Answers
+
+- **Q1 (1.74 stable?):** Yes. No crashes or errors across the F0.1 and F0.2 sessions; streaming stopped only when the video window was closed by hand (`Output window was closed`).
+- **Q2 (~60 fps? `-vsync`):** Yes. The phone encodes at 60 fps and sends 55–60 fps during motion, with essentially no drops. `-vsync no` was not tested: the default already looked perfectly smooth.
+- **Q8 (decoder):** `d3d12h264dec`, hardware, on the AMD iGPU.
+
+### Notes for later tasks
+
+- **Closing the video window ends the stream.** Closing the `d3d11videosink` window with its X button stops the video pipeline (`GStreamer error (video): d3d11videosink_h264 Output window was closed`), and the connection closes. Once the window is embedded (F2.2) the user can't reach its X button, but this is a candidate `EngineError` line for F1.4.
+- The audio `invalid ntp_time < gst_audio_pipeline_base_time` errors from F0.1 reappeared for ~1 s when audio started, followed by `audioresample` timestamp-discontinuity warnings. Chesen reported no audio problem.
+- The iGPU is used by default on this hybrid-GPU laptop. That is fine at these loads; no need to force the dGPU.
 
 ## F0.3 — Log Fixtures
 

@@ -341,14 +341,14 @@ stateDiagram-v2
 
 | # | Question / risk | Answered by |
 |---|---|---|
-| Q1 | Is UxPlay 1.74 stable enough on Windows, or do we pin 1.73.7 + Bonjour? | **Answered (F0.1):** 1.74 is pinned (D-006). F0.2 re-checks stability under load. |
-| Q2 | Do we really get ~60 fps, and does `-vsync no` look smoother than the default `-vsync`? | F0.2 |
+| Q1 | Is UxPlay 1.74 stable enough on Windows, or do we pin 1.73.7 + Bonjour? | **Answered (F0.1, F0.2):** 1.74 is pinned (D-006); no crashes in either session. |
+| Q2 | Do we really get ~60 fps, and does `-vsync no` look smoother than the default `-vsync`? | **Answered (F0.2):** yes, 55–60 fps during motion with ~0 drops; default `-vsync` judged perfectly smooth, `-vsync no` not needed. |
 | Q3 | Which log lines mark connect, disconnect and resolution change? Is `-d` needed to see them? If no resolution line exists, what's the fallback? | F0.3 |
 | Q4 | Does the embedded HWND render inside a non-layered WPF window, and fail inside a layered one, as expected? | F0.4 |
 | Q5 | Video window class name; does it appear before connection; how long is it visible before we can hide it; how does it behave on resize? | F0.5 |
 | Q6 | Which `d3d11videosink` properties are accepted through `-vs` (fullscreen toggle, aspect ratio)? | F0.5 |
 | Q7 | Does the engine get its own audio session in the Volume Mixer? | F0.6 |
-| Q8 | Which decoder element is picked (must be hardware)? | F0.2 |
+| Q8 | Which decoder element is picked (must be hardware)? | **Answered (F0.2):** `d3d12h264dec` (hardware). |
 | R1 | Cross-process input queue attachment → UI freeze | Watchdog §10.7 |
 | R2 | Log format changes between UxPlay versions | Pinned version + fixtures |
 | R3 | Windows Firewall blocks discovery | Fixed ports + program firewall rule + README troubleshooting |
