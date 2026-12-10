@@ -129,13 +129,13 @@ Frame rate dips (40–45 fps in some 10 s windows) match idle moments on the pho
 ### Recommended default launch arguments
 
 ```text
--n iMirror -nh -p -fps 60 -vs d3d11videosink -s 1290x2796@60 -as wasapisink
+-n iMirror -nh -p -fps 60 -vs "d3d11videosink fullscreen-toggle-mode=none force-aspect-ratio=true" -as wasapisink
 ```
 
 - Pipeline A is kept: hardware decode, ~1 % CPU, judged perfect. B/C might save a GPU copy, but nothing visible needs fixing.
-- **`-s 1290x2796@60` is Chesen's choice and has not been measured.** UxPlay's README says the client sizes the stream from the requested *height*, so portrait should come in near native 1290x2796 instead of 498x1080. **Update after F0.3:** portrait is native, but landscape drops to 1290x596, and Chesen noticed more stutter and latency. This is an open decision; see "Resolution trade-off" in F0.3.
+- **Default `-s` (1920x1080), decided by Chesen after F0.3.** `-s 1290x2796@60` was tried in F0.3: portrait was native, but landscape dropped to 1290x596 and Chesen noticed more stutter and latency (see "Resolution trade-off" in F0.3).
+- `-vs` properties: `fullscreen-toggle-mode=none` and `force-aspect-ratio=true` are both accepted (tested at engine startup: a bogus property makes `gst_parse_launch failed` appear, these two do not). Window behaviour is still to be confirmed in F0.4/F0.5.
 - Default `-vsync` is kept.
-- The `-vs` sink properties (`fullscreen-toggle-mode`, `force-aspect-ratio`) are added after F0.5.
 
 ### Answers
 
@@ -185,7 +185,7 @@ Frame rate dips (40–45 fps in some 10 s windows) match idle moments on the pho
 
 - With `-s 1290x2796@60` the portrait stream is native **1290x2796**, but **landscape is only 1290x596**, because the requested width caps the landscape frame. With the default `-s 1920x1080` the sizes were 498x1080 (portrait) and 1920x886 (landscape).
 - Chesen reported lower fps, more stutter and more latency in this session than in F0.2 run A (default `-s`, rated 5/5). Not measured: this run had no `-FPSdata`.
-- **Open decision for Chesen:** smoothness (default `-s`, softer portrait) or sharpness (larger `-s`). A square `-s 2796x2796@60` would give native size in both orientations, but sends even more pixels.
+- **Decision (Chesen, 2026-12-11): keep the default `-s` (1920x1080).** Smoothness matters more than sharpness, and `-s 1290x2796` made landscape worse than the default. A larger value (e.g. a square `-s 2796x2796@60`) can be tried later if portrait sharpness becomes an issue.
 
 ## F0.4 — Embedding Prototype
 
