@@ -75,13 +75,14 @@ How F0 works:
 - Install MSYS2, open the **UCRT64** shell, follow UxPlay's Windows build section.
 - Build **1.74** (experimental, own mDNS) and, if needed, **1.73.7** (stable, needs the Bonjour SDK/service).
 - **Result:** 1.74 from `master` at `248d3c2` built and mirrored cleanly, so 1.73.7 was not built. Pinned in D-006; see `spike-results.md`.
-- Collect `uxplay.exe` + DLLs into `engine/bin` (use `ntldd -R uxplay.exe` to list them) and the needed GStreamer plugins into `engine/lib/gstreamer-1.0`.
-- **Done when:** both versions start from a plain PowerShell window (not the MSYS2 shell) using only the `engine/` folder, with the environment from ARCHITECTURE §10.3.
+- Collect `uxplay.exe` + DLLs into `engine/bin` and the needed GStreamer plugins into `engine/lib/gstreamer-1.0`. List the DLLs with `ntldd -R`, run once per file on `uxplay.exe` and on every plugin in `engine/lib/gstreamer-1.0` (plugins load DLLs that `uxplay.exe` doesn't link, e.g. FFmpeg).
+- **Done when:** the chosen version starts from a plain PowerShell window (not the MSYS2 shell) using only the `engine/` folder, with the environment from ARCHITECTURE §10.3.
 
 ### F0.2 — Measure the baseline `[ ]`
 - Run: `.\uxplay.exe -n iMirror -nh -p -fps 60 -FPSdata -vs d3d11videosink -as wasapisink`
 - Record: actual fps (static screen vs scrolling vs video), CPU/GPU, memory, cold start time.
-- Latency: film a stopwatch app on the phone next to the mirror with a second camera in slow motion. Take 5 samples with the default `-vsync` and 5 with `-vsync no`.
+- Smoothness: compare the default `-vsync` with `-vsync no` (UxPlay docs: `-vsync no` drops no frames). Chesen judges which looks smoother.
+- Latency is not measured: Chesen judges it subjectively (ARCHITECTURE §3).
 - Decoder: run once with `$env:GST_DEBUG="2,decodebin*:4"` and note which H.264 decoder was picked (`d3d11h264dec`/`d3d12h264dec` = hardware).
 - **Done when:** numbers are in `spike-results.md`; Q1, Q2 and Q8 are answered.
 
@@ -203,7 +204,7 @@ How F0 works:
 
 ### F2.8 — Performance check `[ ]` · You
 - Repeat F0.2 measurements through iMirror.
-- **Done when:** fps and latency are within the targets in ARCHITECTURE §3 compared to the F0 baseline; results added to `spike-results.md`.
+- **Done when:** fps is within the targets in ARCHITECTURE §3 compared to the F0 baseline, and Chesen sees no noticeable latency compared to running `uxplay.exe` standalone; results added to `spike-results.md`.
 
 ### F2 exit gate
 - [ ] Manual checklist M1–M12 pass.

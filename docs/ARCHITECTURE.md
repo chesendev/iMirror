@@ -33,7 +33,7 @@ All of these are **measured** (method in `PLAN.md`, F0.2), not assumed. If F0 sh
 | Metric | Target | How it's measured |
 |---|---|---|
 | Frame rate | 60 fps sustained during motion | UxPlay `-FPSdata` output |
-| Glass-to-glass latency | Baseline set in F0; v1 must not regress it by more than 20 ms | Slow-motion video of a stopwatch on the phone and the mirror side by side |
+| Glass-to-glass latency | No noticeable latency compared to running `uxplay.exe` standalone, judged by Chesen | Side-by-side visual check by Chesen (no stopwatch measurement; see `spike-results.md` F0.1) |
 | Video decoding | Hardware (D3D11/D3D12 decoder element) | `GST_DEBUG` output shows which decoder was picked |
 | App memory (iMirror.App only, engine excluded) | ≤ 150 MB working set while streaming | Task Manager / `dotnet-counters` |
 | App CPU, idle | < 1% | Task Manager |
@@ -342,7 +342,7 @@ stateDiagram-v2
 | # | Question / risk | Answered by |
 |---|---|---|
 | Q1 | Is UxPlay 1.74 stable enough on Windows, or do we pin 1.73.7 + Bonjour? | **Answered (F0.1):** 1.74 is pinned (D-006). F0.2 re-checks stability under load. |
-| Q2 | Do we really get ~60 fps, and what is the latency with default `-vsync` vs `-vsync no`? | F0.2 |
+| Q2 | Do we really get ~60 fps, and does `-vsync no` look smoother than the default `-vsync`? | F0.2 |
 | Q3 | Which log lines mark connect, disconnect and resolution change? Is `-d` needed to see them? If no resolution line exists, what's the fallback? | F0.3 |
 | Q4 | Does the embedded HWND render inside a non-layered WPF window, and fail inside a layered one, as expected? | F0.4 |
 | Q5 | Video window class name; does it appear before connection; how long is it visible before we can hide it; how does it behave on resize? | F0.5 |

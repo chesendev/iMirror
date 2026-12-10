@@ -64,6 +64,7 @@ Results:
 - `gst-inspect-1.0` against the isolated plugin directory confirmed all required elements (`d3d11videosink`, `h264parse`, `d3d11h264dec`, `avdec_h264`, `decodebin`, `wasapisink`, `avdec_aac`, `avdec_alac`).
 - `"iMirror"` appeared in the iPhone's Control Center → Screen Mirroring list without Bonjour.
 - On the user's interactive desktop (`WinSta0\Default`), the video window opened cleanly and live mirroring worked, including portrait ↔ landscape rotation.
+- **Latency (subjective, Chesen):** no noticeable latency between the phone and the mirror window. Not measured with a stopwatch; that measurement was dropped and the §3 target is now subjective.
 
 ### 5. Problems Hit & How They Were Solved
 
