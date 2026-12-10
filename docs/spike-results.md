@@ -151,7 +151,33 @@ Frame rate dips (40–45 fps in some 10 s windows) match idle moments on the pho
 
 ## F0.3 — Log Fixtures
 
-_Pending._
+**Status: partial.** There was no dedicated recording session. The fixtures were curated from the F0.1 and F0.2 logs and redacted: see [`tests/fixtures/logs/1.74-248d3c2/README.md`](../tests/fixtures/logs/1.74-248d3c2/README.md) for files, args and placeholders. The redaction script is `spike/curate_fixtures.py` (gitignored).
+
+| Scenario (PLAN.md F0.3) | Plain | `-d` |
+|---|---|---|
+| start-idle | ✅ `start-idle.txt` | — |
+| connect | ✅ `connect-rotate-engine-killed.txt`, `connect-window-closed.txt` | ✅ `debug/connect.txt` |
+| rotate-portrait-to-landscape | ✅ `connect-rotate-engine-killed.txt` (needs `GST_DEBUG=h264parse:4`) | — |
+| disconnect-from-phone | ❌ **missing; planned for the F0.4 session** | — |
+| rotate-back, phone-locks, wifi-drop, second-device-attempt | ❌ not recorded (optional) | — |
+
+### Q3: which lines mark the events
+
+| Event | Line (exact text from the fixtures) | Needs `-d`? |
+|---|---|---|
+| `ServerReady` | `Initialized server socket(s)` | No |
+| `ClientConnected` | `connection request from <name> (<model>) with deviceID = <mac>` | No |
+| Mirroring started | `raop_rtp_mirror starting mirroring`, then `Begin streaming to GStreamer video pipeline` | No |
+| Initial `VideoSizeChanged` | `*** codec is h264: geometry is (w,h)=(498,1080) (source); (x,y)=(711,0); (w,h)=(498,1080)`. Printed **once** per connection | No |
+| Later `VideoSizeChanged` (rotation) | GStreamer, stderr: `… INFO  h264parse gsth264parse.c:…:gst_h264_parse_update_src_caps:<h264parse0> resolution changed 1920x886`. Also printed for the initial size | No, but needs **`GST_DEBUG=h264parse:4`** |
+| `EngineError` (video) | `GStreamer error (video): d3d11videosink_h264 Output window was closed` | No |
+| Stream ended (window closed / connection gone) | `raop_rtp_mirror->running is no longer true`, then `Connection closed on socket <n>` | No |
+| `ClientDisconnected` (phone stops mirroring) | **Unknown; not recorded yet.** The two lines above are candidates, but they were only seen after the window was closed | — |
+
+- **Resolution changes:** UxPlay itself does **not** log rotation; only the GStreamer `h264parse` INFO line does. **Fallback chosen:** the engine environment adds `GST_DEBUG=h264parse:4`. This costs one or two lines per resolution change. Only `<h264parse0>` (the H.264 pipeline) carries `resolution changed`; `<h264parse1>` belongs to the second, unused pipeline. Reading the video window's size remains a second fallback. This adds one variable to ARCHITECTURE §10.3; it will be proposed in the F0 results PR (Step 7).
+- **`*** ERROR:` is not an error signal.** Audio prints `*** ERROR: *** invalid ntp_time < gst_audio_pipeline_base_time` dozens of times when audio starts, and mirroring works fine. The parser must not map the generic `*** ERROR:` prefix to `EngineError`.
+- **`-d` isn't needed** for any event above, and it multiplies output (5,963 lines for one short session), so the release profile stays without `-d`.
+- `GST_DEBUG` lines go to stderr and start with a GStreamer timestamp, PID and thread id (`0:00:04.625587200  72816  65932 INFO …`). The parser should match on the category and message, not on column positions.
 
 ## F0.4 — Embedding Prototype
 
