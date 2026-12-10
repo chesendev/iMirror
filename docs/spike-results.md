@@ -86,7 +86,7 @@ Captured from `spike/logs/connect-debug.txt` and `spike/logs/connect-visible.txt
 - **QoS messages (`d3d12h264dec` + `d3d11videosink`):** With `-vs d3d11videosink`, GStreamer logged frequent QoS bus messages on both `d3d12h264dec0` and `d3d11videosink_h264`, suggesting a possible D3D12 → CPU → D3D11 surface copy through `videoconvert`. **F0.2 action:** compare `d3d11h264dec` + `d3d11videosink` vs `d3d12h264dec` + `d3d12videosink` for fps, latency, and GPU/CPU usage.
 - **Default source resolution:** Without `-s`, UxPlay negotiated `1920x1080` display bounds and received portrait frames at `(w,h)=(498,1080)` (`*** codec is h264: geometry is (w,h)=(498,1080) (source); (x,y)=(711,0); (w,h)=(498,1080)`). **F0.2 action:** test larger `-s` values (e.g., higher display height) to see if portrait sharpness improves without hurting 60 fps or latency.
 - **Audio NTP timestamp errors:** During the visible run, audio (`AAC-ELD 44100/2`) logged repeated `*** ERROR: *** invalid ntp_time < gst_audio_pipeline_base_time` lines and noted Windows kernel timestamps were disabled on adapter `"Wi-Fi"`. **F0.2/F0.6 action:** check audio playback quality/sync and whether enabling `"Software Timestamp" = "RxAll"` affects this.
-- **Firewall:** Host Wi-Fi (`VODAFONE_2108`) was on the `Public` network profile; Windows Firewall had existing Inbound Allow rules on `Public` for `engine\bin\uxplay.exe`.
+- **Firewall:** The home Wi-Fi network was on the `Public` network profile; Windows Firewall had existing Inbound Allow rules on `Public` for `engine\bin\uxplay.exe`.
 
 ---
 
