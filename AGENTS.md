@@ -1,6 +1,6 @@
 # AGENTS.md — rules for coding agents working on iMirror
 
-Read this file, `docs/ARCHITECTURE.md` and `docs/PLAN.md` before any change.
+Read this file, `docs/ARCHITECTURE.md`, `docs/PLAN.md` and `docs/HANDOFF.md` before any change. `docs/HANDOFF.md` says who owns each task now, lists F0 findings not yet in the architecture, and has the working agreements with Chesen.
 These rules apply to every agent (Claude Code, Codex, Antigravity) and override generic habits.
 
 ## What this project is
