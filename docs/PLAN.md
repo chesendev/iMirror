@@ -78,7 +78,7 @@ How F0 works:
 - Collect `uxplay.exe` + DLLs into `engine/bin` and the needed GStreamer plugins into `engine/lib/gstreamer-1.0`. List the DLLs with `ntldd -R`, run once per file on `uxplay.exe` and on every plugin in `engine/lib/gstreamer-1.0` (plugins load DLLs that `uxplay.exe` doesn't link, e.g. FFmpeg).
 - **Done when:** the chosen version starts from a plain PowerShell window (not the MSYS2 shell) using only the `engine/` folder, with the environment from ARCHITECTURE §10.3.
 
-### F0.2 — Measure the baseline `[ ]`
+### F0.2 — Measure the baseline `[x]`
 - Run: `.\uxplay.exe -n iMirror -nh -p -fps 60 -FPSdata -vs d3d11videosink -as wasapisink`
 - Record: actual fps (static screen vs scrolling vs video), CPU/GPU, memory, cold start time.
 - Smoothness: compare the default `-vsync` with `-vsync no` (UxPlay docs: `-vsync no` drops no frames). Chesen judges which looks smoother.
@@ -86,7 +86,7 @@ How F0 works:
 - Decoder: run once with `$env:GST_DEBUG="2,decodebin*:4"` and note which H.264 decoder was picked (`d3d11h264dec`/`d3d12h264dec` = hardware).
 - **Done when:** numbers are in `spike-results.md`; Q1, Q2 and Q8 are answered.
 
-### F0.3 — Record log fixtures `[ ]`
+### F0.3 — Record log fixtures `[x]`
 - For each scenario, save stdout+stderr to `tests/fixtures/logs/<engine-version>/<scenario>.txt`: start-idle, connect, disconnect-from-phone, phone-locks, rotate-portrait-to-landscape, rotate-back, wifi-drop, second-device-attempt.
 - Do it once without `-d` and once with `-d`.
 - Mark the exact lines that signal each event in `spike-results.md`.
