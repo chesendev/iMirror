@@ -1,0 +1,6 @@
+UxPlay 1.74: An Open-Source AirPlay mirroring and audio-streaming server.
+Use Alt-Enter key combination to toggle into/out of full-screen mode
+0:00:00.387799400      70408      53868 WARN             d3d11device gstd3d11device.cpp:1372:gst_d3d11_device_get_video_device_handle: D3D11 call failed: 0x80004002, No such interface supported
+using network ports UDP 7011 6001 6000 TCP 7100 7000 7001
+using system MAC address 02:00:00:00:00:01
+Initialized server socket(s)
