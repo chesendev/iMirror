@@ -35,4 +35,23 @@ The design uses C# and .NET 10 for the WPF desktop shell. UxPlay runs as a separ
 
 UxPlay is a separate GPL-3.0 project. Its binaries are not included here.
 
-I build tools I want to use myself, with help from AI agents and automation. iMirror is one of them.
+## How I build iMirror
+
+I want to be able to explain every change that ships, even when an AI agent wrote the first draft. For iMirror, that starts with a question I can answer on a real phone.
+
+### What happens when you turn the phone?
+
+The receiver gave us the initial video size when the iPhone connected. Turn the phone sideways and that line never appeared again. A window that listened only for it would stay in portrait.
+
+The clue was in a different stream of messages. GStreamer reported each resolution change, including a repeat of the initial size. We captured real sessions, removed identifying details and used those recordings to [test the parser](https://github.com/chesendev/iMirror/pull/11). It can now ignore the duplicate and report a new size when the picture rotates. Whether the window follows smoothly is a separate question for the Windows desktop.
+
+### Inside the workshop
+
+I use **ChesenOS**, a local Python and SQLite coordinator, to split work across Codex, Claude Code and Gemini through Antigravity. Each task has an owner, a separate reviewer and a Git worktree. A developer can work on the receiver while another works on the controls without editing the same files.
+
+1. **Start with a constraint.** I set the product direction and record decisions in the [architecture](docs/ARCHITECTURE.md). For example, the controls should stay readable over moving video without a costly live blur.
+2. **Build a small piece.** Keep decisions such as when to hide a toolbar in plain C#. That lets us exercise the timing without opening a window.
+3. **Challenge the draft.** Another agent checks the assumptions and proposes a way to reproduce a failure. The coordinator records the result so a different agent can pick up the work after an interruption.
+4. **Check it where it runs.** We develop on a Mac and test portable logic there. I group Windows rendering, sound and real AirPlay checks into short sessions on a Windows 11 laptop with an iPhone. I decide what merges and what ships.
+
+[Open pull requests](https://github.com/chesendev/iMirror/pulls) show work in progress. The [receiver notes](docs/spike-results.md) explain what we observed on hardware.
