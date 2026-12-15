@@ -37,21 +37,25 @@ UxPlay is a separate GPL-3.0 project. Its binaries are not included here.
 
 ## How I build iMirror
 
-I want to be able to explain every change that ships, even when an AI agent wrote the first draft. For iMirror, that starts with a question I can answer on a real phone.
+I set the product direction and decide what ships. **ChesenOS** coordinates the work between Codex, Claude Code and Gemini through Antigravity. Each task has one owner, a reviewer and a clear definition of done.
 
-### What happens when you turn the phone?
+### How the team divides a feature
 
-The receiver gave us the initial video size when the iPhone connected. Turn the phone sideways and that line never appeared again. A window that listened only for it would stay in portrait.
+Take the floating controls. When should they appear? What happens if someone moves the pointer away while navigating with the keyboard? These questions become small, independent tasks.
 
-The clue was in a different stream of messages. GStreamer reported each resolution change, including a repeat of the initial size. We captured real sessions, removed identifying details and used those recordings to [test the parser](https://github.com/chesendev/iMirror/pull/11). It can now ignore the duplicate and report a new size when the picture rotates. Whether the window follows smoothly is a separate question for the Windows desktop.
+| Role | Responsibility |
+| --- | --- |
+| ChesenOS | Track dependencies, assign work and preserve decisions across sessions. |
+| Codex | Coordinate integration, connect components and turn edge cases into regression tests. |
+| Claude Code | Develop core logic and examine interactions between components. |
+| Gemini via Antigravity | Explore interface behavior, accessibility and alternative implementations. |
 
-### Inside the workshop
+Roles rotate. For the [control bar](https://github.com/chesendev/iMirror/pull/13), Gemini drafted the visibility rules and Claude reviewed them. For the [video window filter](https://github.com/chesendev/iMirror/pull/14), Claude drafted the logic and Gemini examined how it could select the wrong window.
 
-I use **ChesenOS**, a local Python and SQLite coordinator, to split work across Codex, Claude Code and Gemini through Antigravity. Each task has an owner, a separate reviewer and a Git worktree. A developer can work on the receiver while another works on the controls without editing the same files.
+### How work moves forward
 
-1. **Start with a constraint.** I set the product direction and record decisions in the [architecture](docs/ARCHITECTURE.md). For example, the controls should stay readable over moving video without a costly live blur.
-2. **Build a small piece.** Keep decisions such as when to hide a toolbar in plain C#. That lets us exercise the timing without opening a window.
-3. **Challenge the draft.** Another agent checks the assumptions and proposes a way to reproduce a failure. The coordinator records the result so a different agent can pick up the work after an interruption.
-4. **Check it where it runs.** We develop on a Mac and test portable logic there. I group Windows rendering, sound and real AirPlay checks into short sessions on a Windows 11 laptop with an iPhone. I decide what merges and what ships.
+Independent tasks use separate Git worktrees. Each reviewer looks for a specific failure, explains how to reproduce it and sends the finding back to the author. If the two disagree, the project requirements and reproducible evidence guide the decision.
 
-[Open pull requests](https://github.com/chesendev/iMirror/pulls) show work in progress. The [receiver notes](docs/spike-results.md) explain what we observed on hardware.
+When work pauses, the next agent inherits the branch, decisions, open questions and remaining checks. Tasks that need hands-on testing go into a shared queue so unrelated development can continue. I review the proposed changes before merging them.
+
+[Follow the work in progress](https://github.com/chesendev/iMirror/pulls)
