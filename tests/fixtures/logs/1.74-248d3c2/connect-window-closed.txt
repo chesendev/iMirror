@@ -1,0 +1,589 @@
+UxPlay 1.74: An Open-Source AirPlay mirroring and audio-streaming server.
+Use Alt-Enter key combination to toggle into/out of full-screen mode
+using network ports UDP 7011 6001 6000 TCP 7100 7000 7001
+using system MAC address 02:00:00:00:00:01
+Initialized server socket(s)
+Accepted IPv4 client on socket 13188, port 7000
+Local : 192.0.2.1
+Remote: 192.0.2.2
+connection request from Test User’s iPhone (iPhone16,2) with deviceID = 02:00:00:00:00:02
+
+Client identified as User-Agent: AirPlay/1005.13.1
+*** Windows support for kernel timestamps on NetAdapter "Wi-Fi" is "Disabled":
+To enable it, use the Windows PowerShell (Administrator) command:
+   Set-NetAdapterAdvancedProperty -Name "Wi-Fi" -DisplayName "Software Timestamp" -DisplayValue  "RxAll"
+raop_rtp_mirror starting mirroring
+*** codec is h264: geometry is (w,h)=(498,1080) (source); (x,y)=(711,0); (w,h)=(498,1080)
+
+Begin streaming to GStreamer video pipeline
+ct=8 spf=480 usingScreen=1 isMedia=1  audioFormat=0x1000000
+start audio connection, format AAC-ELD 44100/2
+raop_rtp starting audio
+*** Windows support for kernel timestamps on NetAdapter "Wi-Fi" is "Disabled":
+To enable it, use the Windows PowerShell (Administrator) command:
+   Set-NetAdapterAdvancedProperty -Name "Wi-Fi" -DisplayName "Software Timestamp" -DisplayValue  "RxAll"
+ct=8 spf=480 usingScreen=1 isMedia=1  audioFormat=0x1000000
+raop_rtp starting audio
+*** Windows support for kernel timestamps on NetAdapter "Wi-Fi" is "Disabled":
+To enable it, use the Windows PowerShell (Administrator) command:
+   Set-NetAdapterAdvancedProperty -Name "Wi-Fi" -DisplayName "Software Timestamp" -DisplayValue  "RxAll"
+ct=8 spf=480 usingScreen=1 isMedia=1  audioFormat=0x1000000
+raop_rtp starting audio
+*** Windows support for kernel timestamps on NetAdapter "Wi-Fi" is "Disabled":
+To enable it, use the Windows PowerShell (Administrator) command:
+   Set-NetAdapterAdvancedProperty -Name "Wi-Fi" -DisplayName "Software Timestamp" -DisplayValue  "RxAll"
+AirPlay volume -1.9 dB (slider 94%): GStreamer volume 0.806
+AirPlay volume -3.8 dB (slider 88%): GStreamer volume 0.649
+AirPlay volume -5.6 dB (slider 81%): GStreamer volume 0.523
+ct=8 spf=480 usingScreen=1 isMedia=1  audioFormat=0x1000000
+raop_rtp starting audio
+*** Windows support for kernel timestamps on NetAdapter "Wi-Fi" is "Disabled":
+To enable it, use the Windows PowerShell (Administrator) command:
+   Set-NetAdapterAdvancedProperty -Name "Wi-Fi" -DisplayName "Software Timestamp" -DisplayValue  "RxAll"
+ct=8 spf=480 usingScreen=1 isMedia=1  audioFormat=0x1000000
+raop_rtp starting audio
+*** Windows support for kernel timestamps on NetAdapter "Wi-Fi" is "Disabled":
+To enable it, use the Windows PowerShell (Administrator) command:
+   Set-NetAdapterAdvancedProperty -Name "Wi-Fi" -DisplayName "Software Timestamp" -DisplayValue  "RxAll"
+*** ERROR: *** invalid ntp_time < gst_audio_pipeline_base_time
+1796903009.721910 ntp_time
+1796933054.907291 base_time
+*** ERROR: *** invalid ntp_time < gst_audio_pipeline_base_time
+1796903009.732795 ntp_time
+1796933054.907291 base_time
+*** ERROR: *** invalid ntp_time < gst_audio_pipeline_base_time
+1796903009.743679 ntp_time
+1796933054.907291 base_time
+*** ERROR: *** invalid ntp_time < gst_audio_pipeline_base_time
+1796903009.754563 ntp_time
+1796933054.907291 base_time
+*** ERROR: *** invalid ntp_time < gst_audio_pipeline_base_time
+1796903009.765446 ntp_time
+1796933054.907291 base_time
+*** ERROR: *** invalid ntp_time < gst_audio_pipeline_base_time
+1796903009.776330 ntp_time
+1796933054.907291 base_time
+*** ERROR: *** invalid ntp_time < gst_audio_pipeline_base_time
+1796903009.787215 ntp_time
+1796933054.907291 base_time
+*** ERROR: *** invalid ntp_time < gst_audio_pipeline_base_time
+1796903009.798098 ntp_time
+1796933054.907291 base_time
+*** ERROR: *** invalid ntp_time < gst_audio_pipeline_base_time
+1796903009.808983 ntp_time
+1796933054.907291 base_time
+*** ERROR: *** invalid ntp_time < gst_audio_pipeline_base_time
+1796903009.819867 ntp_time
+1796933054.907291 base_time
+*** ERROR: *** invalid ntp_time < gst_audio_pipeline_base_time
+1796903009.830750 ntp_time
+1796933054.907291 base_time
+*** ERROR: *** invalid ntp_time < gst_audio_pipeline_base_time
+1796903009.841635 ntp_time
+1796933054.907291 base_time
+*** ERROR: *** invalid ntp_time < gst_audio_pipeline_base_time
+1796903009.852518 ntp_time
+1796933054.907291 base_time
+*** ERROR: *** invalid ntp_time < gst_audio_pipeline_base_time
+1796903009.863403 ntp_time
+1796933054.907291 base_time
+*** ERROR: *** invalid ntp_time < gst_audio_pipeline_base_time
+1796903009.874287 ntp_time
+1796933054.907291 base_time
+*** ERROR: *** invalid ntp_time < gst_audio_pipeline_base_time
+1796903009.885170 ntp_time
+1796933054.907291 base_time
+*** ERROR: *** invalid ntp_time < gst_audio_pipeline_base_time
+1796903009.896055 ntp_time
+1796933054.907291 base_time
+*** ERROR: *** invalid ntp_time < gst_audio_pipeline_base_time
+1796903009.906939 ntp_time
+1796933054.907291 base_time
+*** ERROR: *** invalid ntp_time < gst_audio_pipeline_base_time
+1796903009.917822 ntp_time
+1796933054.907291 base_time
+*** ERROR: *** invalid ntp_time < gst_audio_pipeline_base_time
+1796903009.928707 ntp_time
+1796933054.907291 base_time
+*** ERROR: *** invalid ntp_time < gst_audio_pipeline_base_time
+1796903009.939590 ntp_time
+1796933054.907291 base_time
+*** ERROR: *** invalid ntp_time < gst_audio_pipeline_base_time
+1796903009.950475 ntp_time
+1796933054.907291 base_time
+*** ERROR: *** invalid ntp_time < gst_audio_pipeline_base_time
+1796903009.961359 ntp_time
+1796933054.907291 base_time
+*** ERROR: *** invalid ntp_time < gst_audio_pipeline_base_time
+1796903009.972242 ntp_time
+1796933054.907291 base_time
+*** ERROR: *** invalid ntp_time < gst_audio_pipeline_base_time
+1796903009.983127 ntp_time
+1796933054.907291 base_time
+*** ERROR: *** invalid ntp_time < gst_audio_pipeline_base_time
+1796903009.994011 ntp_time
+1796933054.907291 base_time
+*** ERROR: *** invalid ntp_time < gst_audio_pipeline_base_time
+1796903010.004894 ntp_time
+1796933054.907291 base_time
+*** ERROR: *** invalid ntp_time < gst_audio_pipeline_base_time
+1796903010.015779 ntp_time
+1796933054.907291 base_time
+*** ERROR: *** invalid ntp_time < gst_audio_pipeline_base_time
+1796903010.026662 ntp_time
+1796933054.907291 base_time
+*** ERROR: *** invalid ntp_time < gst_audio_pipeline_base_time
+1796903010.037546 ntp_time
+1796933054.907291 base_time
+*** ERROR: *** invalid ntp_time < gst_audio_pipeline_base_time
+1796903010.048431 ntp_time
+1796933054.907291 base_time
+*** ERROR: *** invalid ntp_time < gst_audio_pipeline_base_time
+1796903010.059314 ntp_time
+1796933054.907291 base_time
+*** ERROR: *** invalid ntp_time < gst_audio_pipeline_base_time
+1796903010.070199 ntp_time
+1796933054.907291 base_time
+*** ERROR: *** invalid ntp_time < gst_audio_pipeline_base_time
+1796903010.081083 ntp_time
+1796933054.907291 base_time
+*** ERROR: *** invalid ntp_time < gst_audio_pipeline_base_time
+1796903010.091966 ntp_time
+1796933054.907291 base_time
+*** ERROR: *** invalid ntp_time < gst_audio_pipeline_base_time
+1796903010.102851 ntp_time
+1796933054.907291 base_time
+*** ERROR: *** invalid ntp_time < gst_audio_pipeline_base_time
+1796903010.113734 ntp_time
+1796933054.907291 base_time
+*** ERROR: *** invalid ntp_time < gst_audio_pipeline_base_time
+1796903010.124619 ntp_time
+1796933054.907291 base_time
+*** ERROR: *** invalid ntp_time < gst_audio_pipeline_base_time
+1796903010.135503 ntp_time
+1796933054.907291 base_time
+*** ERROR: *** invalid ntp_time < gst_audio_pipeline_base_time
+1796903010.146386 ntp_time
+1796933054.907291 base_time
+*** ERROR: *** invalid ntp_time < gst_audio_pipeline_base_time
+1796903010.157270 ntp_time
+1796933054.907291 base_time
+*** ERROR: *** invalid ntp_time < gst_audio_pipeline_base_time
+1796903010.168155 ntp_time
+1796933054.907291 base_time
+*** ERROR: *** invalid ntp_time < gst_audio_pipeline_base_time
+1796903010.179039 ntp_time
+1796933054.907291 base_time
+*** ERROR: *** invalid ntp_time < gst_audio_pipeline_base_time
+1796903010.189923 ntp_time
+1796933054.907291 base_time
+*** ERROR: *** invalid ntp_time < gst_audio_pipeline_base_time
+1796903010.200806 ntp_time
+1796933054.907291 base_time
+*** ERROR: *** invalid ntp_time < gst_audio_pipeline_base_time
+1796903010.211690 ntp_time
+1796933054.907291 base_time
+*** ERROR: *** invalid ntp_time < gst_audio_pipeline_base_time
+1796903010.222575 ntp_time
+1796933054.907291 base_time
+*** ERROR: *** invalid ntp_time < gst_audio_pipeline_base_time
+1796903010.233459 ntp_time
+1796933054.907291 base_time
+*** ERROR: *** invalid ntp_time < gst_audio_pipeline_base_time
+1796903010.244343 ntp_time
+1796933054.907291 base_time
+*** ERROR: *** invalid ntp_time < gst_audio_pipeline_base_time
+1796903010.255227 ntp_time
+1796933054.907291 base_time
+*** ERROR: *** invalid ntp_time < gst_audio_pipeline_base_time
+1796903010.266110 ntp_time
+1796933054.907291 base_time
+*** ERROR: *** invalid ntp_time < gst_audio_pipeline_base_time
+1796903010.276994 ntp_time
+1796933054.907291 base_time
+*** ERROR: *** invalid ntp_time < gst_audio_pipeline_base_time
+1796903010.287879 ntp_time
+1796933054.907291 base_time
+*** ERROR: *** invalid ntp_time < gst_audio_pipeline_base_time
+1796903010.298763 ntp_time
+1796933054.907291 base_time
+*** ERROR: *** invalid ntp_time < gst_audio_pipeline_base_time
+1796903010.309647 ntp_time
+1796933054.907291 base_time
+*** ERROR: *** invalid ntp_time < gst_audio_pipeline_base_time
+1796903010.320530 ntp_time
+1796933054.907291 base_time
+*** ERROR: *** invalid ntp_time < gst_audio_pipeline_base_time
+1796903010.331414 ntp_time
+1796933054.907291 base_time
+*** ERROR: *** invalid ntp_time < gst_audio_pipeline_base_time
+1796903010.342299 ntp_time
+1796933054.907291 base_time
+*** ERROR: *** invalid ntp_time < gst_audio_pipeline_base_time
+1796903010.353183 ntp_time
+1796933054.907291 base_time
+*** ERROR: *** invalid ntp_time < gst_audio_pipeline_base_time
+1796903010.364067 ntp_time
+1796933054.907291 base_time
+*** ERROR: *** invalid ntp_time < gst_audio_pipeline_base_time
+1796903010.374950 ntp_time
+1796933054.907291 base_time
+*** ERROR: *** invalid ntp_time < gst_audio_pipeline_base_time
+1796903010.385834 ntp_time
+1796933054.907291 base_time
+*** ERROR: *** invalid ntp_time < gst_audio_pipeline_base_time
+1796903010.396719 ntp_time
+1796933054.907291 base_time
+*** ERROR: *** invalid ntp_time < gst_audio_pipeline_base_time
+1796903010.407603 ntp_time
+1796933054.907291 base_time
+*** ERROR: *** invalid ntp_time < gst_audio_pipeline_base_time
+1796903010.418487 ntp_time
+1796933054.907291 base_time
+*** ERROR: *** invalid ntp_time < gst_audio_pipeline_base_time
+1796903010.429371 ntp_time
+1796933054.907291 base_time
+*** ERROR: *** invalid ntp_time < gst_audio_pipeline_base_time
+1796903010.440254 ntp_time
+1796933054.907291 base_time
+*** ERROR: *** invalid ntp_time < gst_audio_pipeline_base_time
+1796903010.451138 ntp_time
+1796933054.907291 base_time
+*** ERROR: *** invalid ntp_time < gst_audio_pipeline_base_time
+1796903010.462022 ntp_time
+1796933054.907291 base_time
+*** ERROR: *** invalid ntp_time < gst_audio_pipeline_base_time
+1796903010.472907 ntp_time
+1796933054.907291 base_time
+*** ERROR: *** invalid ntp_time < gst_audio_pipeline_base_time
+1796903010.483791 ntp_time
+1796933054.907291 base_time
+*** ERROR: *** invalid ntp_time < gst_audio_pipeline_base_time
+1796903010.494674 ntp_time
+1796933054.907291 base_time
+*** ERROR: *** invalid ntp_time < gst_audio_pipeline_base_time
+1796903010.505558 ntp_time
+1796933054.907291 base_time
+*** ERROR: *** invalid ntp_time < gst_audio_pipeline_base_time
+1796903010.516443 ntp_time
+1796933054.907291 base_time
+*** ERROR: *** invalid ntp_time < gst_audio_pipeline_base_time
+1796903010.527326 ntp_time
+1796933054.907291 base_time
+*** ERROR: *** invalid ntp_time < gst_audio_pipeline_base_time
+1796903010.538211 ntp_time
+1796933054.907291 base_time
+*** ERROR: *** invalid ntp_time < gst_audio_pipeline_base_time
+1796903010.549094 ntp_time
+1796933054.907291 base_time
+*** ERROR: *** invalid ntp_time < gst_audio_pipeline_base_time
+1796903010.559978 ntp_time
+1796933054.907291 base_time
+*** ERROR: *** invalid ntp_time < gst_audio_pipeline_base_time
+1796903010.570863 ntp_time
+1796933054.907291 base_time
+*** ERROR: *** invalid ntp_time < gst_audio_pipeline_base_time
+1796903010.581746 ntp_time
+1796933054.907291 base_time
+*** ERROR: *** invalid ntp_time < gst_audio_pipeline_base_time
+1796903010.592631 ntp_time
+1796933054.907291 base_time
+*** ERROR: *** invalid ntp_time < gst_audio_pipeline_base_time
+1796903010.603515 ntp_time
+1796933054.907291 base_time
+*** ERROR: *** invalid ntp_time < gst_audio_pipeline_base_time
+1796903010.614398 ntp_time
+1796933054.907291 base_time
+*** ERROR: *** invalid ntp_time < gst_audio_pipeline_base_time
+1796903010.625283 ntp_time
+1796933054.907291 base_time
+*** ERROR: *** invalid ntp_time < gst_audio_pipeline_base_time
+1796903010.636166 ntp_time
+1796933054.907291 base_time
+*** ERROR: *** invalid ntp_time < gst_audio_pipeline_base_time
+1796903010.647050 ntp_time
+1796933054.907291 base_time
+*** ERROR: *** invalid ntp_time < gst_audio_pipeline_base_time
+1796903010.657935 ntp_time
+1796933054.907291 base_time
+*** ERROR: *** invalid ntp_time < gst_audio_pipeline_base_time
+1796903010.668818 ntp_time
+1796933054.907291 base_time
+*** ERROR: *** invalid ntp_time < gst_audio_pipeline_base_time
+1796903010.679703 ntp_time
+1796933054.907291 base_time
+*** ERROR: *** invalid ntp_time < gst_audio_pipeline_base_time
+1796903010.690587 ntp_time
+1796933054.907291 base_time
+*** ERROR: *** invalid ntp_time < gst_audio_pipeline_base_time
+1796903010.701470 ntp_time
+1796933054.907291 base_time
+*** ERROR: *** invalid ntp_time < gst_audio_pipeline_base_time
+1796903010.712355 ntp_time
+1796933054.907291 base_time
+*** ERROR: *** invalid ntp_time < gst_audio_pipeline_base_time
+1796903010.723238 ntp_time
+1796933054.907291 base_time
+*** ERROR: *** invalid ntp_time < gst_audio_pipeline_base_time
+1796903010.734123 ntp_time
+1796933054.907291 base_time
+*** ERROR: *** invalid ntp_time < gst_audio_pipeline_base_time
+1796903010.745007 ntp_time
+1796933054.907291 base_time
+*** ERROR: *** invalid ntp_time < gst_audio_pipeline_base_time
+1796903010.755890 ntp_time
+1796933054.907291 base_time
+*** ERROR: *** invalid ntp_time < gst_audio_pipeline_base_time
+1796903010.766774 ntp_time
+1796933054.907291 base_time
+*** ERROR: *** invalid ntp_time < gst_audio_pipeline_base_time
+1796903010.777659 ntp_time
+1796933054.907291 base_time
+*** ERROR: *** invalid ntp_time < gst_audio_pipeline_base_time
+1796903010.788543 ntp_time
+1796933054.907291 base_time
+*** ERROR: *** invalid ntp_time < gst_audio_pipeline_base_time
+1796903010.799427 ntp_time
+1796933054.907291 base_time
+*** ERROR: *** invalid ntp_time < gst_audio_pipeline_base_time
+1796903010.810310 ntp_time
+1796933054.907291 base_time
+*** ERROR: *** invalid ntp_time < gst_audio_pipeline_base_time
+1796903010.821194 ntp_time
+1796933054.907291 base_time
+*** ERROR: *** invalid ntp_time < gst_audio_pipeline_base_time
+1796903010.832079 ntp_time
+1796933054.907291 base_time
+*** ERROR: *** invalid ntp_time < gst_audio_pipeline_base_time
+1796903010.842963 ntp_time
+1796933054.907291 base_time
+*** ERROR: *** invalid ntp_time < gst_audio_pipeline_base_time
+1796903010.853847 ntp_time
+1796933054.907291 base_time
+*** ERROR: *** invalid ntp_time < gst_audio_pipeline_base_time
+1796903010.864731 ntp_time
+1796933054.907291 base_time
+*** ERROR: *** invalid ntp_time < gst_audio_pipeline_base_time
+1796903010.875614 ntp_time
+1796933054.907291 base_time
+*** ERROR: *** invalid ntp_time < gst_audio_pipeline_base_time
+1796903010.886498 ntp_time
+1796933054.907291 base_time
+*** ERROR: *** invalid ntp_time < gst_audio_pipeline_base_time
+1796903010.897382 ntp_time
+1796933054.907291 base_time
+*** ERROR: *** invalid ntp_time < gst_audio_pipeline_base_time
+1796903010.908267 ntp_time
+1796933054.907291 base_time
+*** ERROR: *** invalid ntp_time < gst_audio_pipeline_base_time
+1796903010.919151 ntp_time
+1796933054.907291 base_time
+*** ERROR: *** invalid ntp_time < gst_audio_pipeline_base_time
+1796903010.930034 ntp_time
+1796933054.907291 base_time
+*** ERROR: *** invalid ntp_time < gst_audio_pipeline_base_time
+1796903010.940918 ntp_time
+1796933054.907291 base_time
+*** ERROR: *** invalid ntp_time < gst_audio_pipeline_base_time
+1796903010.951803 ntp_time
+1796933054.907291 base_time
+*** ERROR: *** invalid ntp_time < gst_audio_pipeline_base_time
+1796903010.962687 ntp_time
+1796933054.907291 base_time
+*** ERROR: *** invalid ntp_time < gst_audio_pipeline_base_time
+1796903010.973571 ntp_time
+1796933054.907291 base_time
+*** ERROR: *** invalid ntp_time < gst_audio_pipeline_base_time
+1796903010.984454 ntp_time
+1796933054.907291 base_time
+*** ERROR: *** invalid ntp_time < gst_audio_pipeline_base_time
+1796903010.995338 ntp_time
+1796933054.907291 base_time
+*** ERROR: *** invalid ntp_time < gst_audio_pipeline_base_time
+1796903011.006222 ntp_time
+1796933054.907291 base_time
+*** ERROR: *** invalid ntp_time < gst_audio_pipeline_base_time
+1796903011.017107 ntp_time
+1796933054.907291 base_time
+*** ERROR: *** invalid ntp_time < gst_audio_pipeline_base_time
+1796903011.027991 ntp_time
+1796933054.907291 base_time
+*** ERROR: *** invalid ntp_time < gst_audio_pipeline_base_time
+1796903011.038875 ntp_time
+1796933054.907291 base_time
+*** ERROR: *** invalid ntp_time < gst_audio_pipeline_base_time
+1796903011.049758 ntp_time
+1796933054.907291 base_time
+*** ERROR: *** invalid ntp_time < gst_audio_pipeline_base_time
+1796903011.060642 ntp_time
+1796933054.907291 base_time
+*** ERROR: *** invalid ntp_time < gst_audio_pipeline_base_time
+1796903011.071526 ntp_time
+1796933054.907291 base_time
+*** ERROR: *** invalid ntp_time < gst_audio_pipeline_base_time
+1796903011.082411 ntp_time
+1796933054.907291 base_time
+*** ERROR: *** invalid ntp_time < gst_audio_pipeline_base_time
+1796903011.093295 ntp_time
+1796933054.907291 base_time
+*** ERROR: *** invalid ntp_time < gst_audio_pipeline_base_time
+1796903011.104178 ntp_time
+1796933054.907291 base_time
+*** ERROR: *** invalid ntp_time < gst_audio_pipeline_base_time
+1796903011.115062 ntp_time
+1796933054.907291 base_time
+*** ERROR: *** invalid ntp_time < gst_audio_pipeline_base_time
+1796903011.125947 ntp_time
+1796933054.907291 base_time
+*** ERROR: *** invalid ntp_time < gst_audio_pipeline_base_time
+1796903011.136831 ntp_time
+1796933054.907291 base_time
+*** ERROR: *** invalid ntp_time < gst_audio_pipeline_base_time
+1796903011.147715 ntp_time
+1796933054.907291 base_time
+*** ERROR: *** invalid ntp_time < gst_audio_pipeline_base_time
+1796903011.158598 ntp_time
+1796933054.907291 base_time
+*** ERROR: *** invalid ntp_time < gst_audio_pipeline_base_time
+1796903011.169482 ntp_time
+1796933054.907291 base_time
+*** ERROR: *** invalid ntp_time < gst_audio_pipeline_base_time
+1796903011.180367 ntp_time
+1796933054.907291 base_time
+*** ERROR: *** invalid ntp_time < gst_audio_pipeline_base_time
+1796903011.191250 ntp_time
+1796933054.907291 base_time
+*** ERROR: *** invalid ntp_time < gst_audio_pipeline_base_time
+1796903011.202135 ntp_time
+1796933054.907291 base_time
+*** ERROR: *** invalid ntp_time < gst_audio_pipeline_base_time
+1796903011.213019 ntp_time
+1796933054.907291 base_time
+*** ERROR: *** invalid ntp_time < gst_audio_pipeline_base_time
+1796903011.223902 ntp_time
+1796933054.907291 base_time
+*** ERROR: *** invalid ntp_time < gst_audio_pipeline_base_time
+1796903011.234787 ntp_time
+1796933054.907291 base_time
+*** ERROR: *** invalid ntp_time < gst_audio_pipeline_base_time
+1796903011.245670 ntp_time
+1796933054.907291 base_time
+*** ERROR: *** invalid ntp_time < gst_audio_pipeline_base_time
+1796903011.256555 ntp_time
+1796933054.907291 base_time
+*** ERROR: *** invalid ntp_time < gst_audio_pipeline_base_time
+1796903011.267439 ntp_time
+1796933054.907291 base_time
+*** ERROR: *** invalid ntp_time < gst_audio_pipeline_base_time
+1796903011.278322 ntp_time
+1796933054.907291 base_time
+*** ERROR: *** invalid ntp_time < gst_audio_pipeline_base_time
+1796903011.289207 ntp_time
+1796933054.907291 base_time
+*** ERROR: *** invalid ntp_time < gst_audio_pipeline_base_time
+1796903011.300091 ntp_time
+1796933054.907291 base_time
+*** ERROR: *** invalid ntp_time < gst_audio_pipeline_base_time
+1796903011.310974 ntp_time
+1796933054.907291 base_time
+*** ERROR: *** invalid ntp_time < gst_audio_pipeline_base_time
+1796903011.321859 ntp_time
+1796933054.907291 base_time
+*** ERROR: *** invalid ntp_time < gst_audio_pipeline_base_time
+1796903011.332742 ntp_time
+1796933054.907291 base_time
+*** ERROR: *** invalid ntp_time < gst_audio_pipeline_base_time
+1796903011.343626 ntp_time
+1796933054.907291 base_time
+*** ERROR: *** invalid ntp_time < gst_audio_pipeline_base_time
+1796903011.354511 ntp_time
+1796933054.907291 base_time
+*** ERROR: *** invalid ntp_time < gst_audio_pipeline_base_time
+1796903011.365394 ntp_time
+1796933054.907291 base_time
+*** ERROR: *** invalid ntp_time < gst_audio_pipeline_base_time
+1796903011.376279 ntp_time
+1796933054.907291 base_time
+*** ERROR: *** invalid ntp_time < gst_audio_pipeline_base_time
+1796903011.387163 ntp_time
+1796933054.907291 base_time
+*** ERROR: *** invalid ntp_time < gst_audio_pipeline_base_time
+1796903011.398046 ntp_time
+1796933054.907291 base_time
+*** ERROR: *** invalid ntp_time < gst_audio_pipeline_base_time
+1796903011.408931 ntp_time
+1796933054.907291 base_time
+*** ERROR: *** invalid ntp_time < gst_audio_pipeline_base_time
+1796903011.419814 ntp_time
+1796933054.907291 base_time
+*** ERROR: *** invalid ntp_time < gst_audio_pipeline_base_time
+1796903011.430698 ntp_time
+1796933054.907291 base_time
+*** ERROR: *** invalid ntp_time < gst_audio_pipeline_base_time
+1796903011.441583 ntp_time
+1796933054.907291 base_time
+*** ERROR: *** invalid ntp_time < gst_audio_pipeline_base_time
+1796903011.452466 ntp_time
+1796933054.907291 base_time
+*** ERROR: *** invalid ntp_time < gst_audio_pipeline_base_time
+1796903011.463351 ntp_time
+1796933054.907291 base_time
+*** ERROR: *** invalid ntp_time < gst_audio_pipeline_base_time
+1796903011.474235 ntp_time
+1796933054.907291 base_time
+*** ERROR: *** invalid ntp_time < gst_audio_pipeline_base_time
+1796903011.485118 ntp_time
+1796933054.907291 base_time
+*** ERROR: *** invalid ntp_time < gst_audio_pipeline_base_time
+1796903011.496003 ntp_time
+1796933054.907291 base_time
+*** ERROR: *** invalid ntp_time < gst_audio_pipeline_base_time
+1796903011.506886 ntp_time
+1796933054.907291 base_time
+*** ERROR: *** invalid ntp_time < gst_audio_pipeline_base_time
+1796903011.517771 ntp_time
+1796933054.907291 base_time
+*** ERROR: *** invalid ntp_time < gst_audio_pipeline_base_time
+1796903011.528655 ntp_time
+1796933054.907291 base_time
+*** ERROR: *** invalid ntp_time < gst_audio_pipeline_base_time
+1796903011.539538 ntp_time
+1796933054.907291 base_time
+*** ERROR: *** invalid ntp_time < gst_audio_pipeline_base_time
+1796903011.550422 ntp_time
+1796933054.907291 base_time
+*** ERROR: *** invalid ntp_time < gst_audio_pipeline_base_time
+1796903011.561307 ntp_time
+1796933054.907291 base_time
+*** ERROR: *** invalid ntp_time < gst_audio_pipeline_base_time
+1796903011.572191 ntp_time
+1796933054.907291 base_time
+*** ERROR: *** invalid ntp_time < gst_audio_pipeline_base_time
+1796903011.583075 ntp_time
+1796933054.907291 base_time
+*** ERROR: *** invalid ntp_time < gst_audio_pipeline_base_time
+1796903011.593958 ntp_time
+1796933054.907291 base_time
+*** ERROR: *** invalid ntp_time < gst_audio_pipeline_base_time
+1796903011.604842 ntp_time
+1796933054.907291 base_time
+*** ERROR: *** invalid ntp_time < gst_audio_pipeline_base_time
+1796903011.615727 ntp_time
+1796933054.907291 base_time
+*** ERROR: *** invalid ntp_time < gst_audio_pipeline_base_time
+1796903011.626611 ntp_time
+1796933054.907291 base_time
+*** ERROR: *** invalid ntp_time < gst_audio_pipeline_base_time
+1796903011.637495 ntp_time
+1796933054.907291 base_time
+*** ERROR: *** invalid ntp_time < gst_audio_pipeline_base_time
+1796903011.648379 ntp_time
+1796933054.907291 base_time
+*** ERROR: *** invalid ntp_time < gst_audio_pipeline_base_time
+1796903011.659262 ntp_time
+1796933054.907291 base_time
+GStreamer error (video): d3d11videosink_h264 Output window was closed
+Begin streaming to GStreamer video pipeline
+raop_rtp_mirror->running is no longer true
+Connection closed on socket 13188
+Stopping RAOP Server...
