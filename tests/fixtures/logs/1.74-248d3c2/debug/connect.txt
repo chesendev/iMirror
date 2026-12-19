@@ -137,7 +137,7 @@ User-Agent: AirPlay/1005.13.1
 	<false/>
 	<key>eiv</key>
 	<data>
-	zNlF5OVETCm+Gf6ipDvPkw==
+	AgICAgICAgICAgICAgICAg==
 	</data>
 	<key>sessionUUID</key>
 	<string>00000000-0000-4000-8000-000000000001</string>
@@ -287,7 +287,7 @@ current client NTP offset (secs) =  0.003386, root_distance (secs) = 0.003877, i
 	<string>02:00:00:00:00:01</string>
 	<key>pk</key>
 	<data>
-	nRB0PRj7+GleJS7+2WtbvdfHo7XQZHGa9D1ipWbDlWg=
+	AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQE=
 	</data>
 	<key>features</key>
 	<integer>1384120038</integer>
@@ -459,7 +459,7 @@ User-Agent: AirPlay/1005.13.1
 			<key>type</key>
 			<integer>110</integer>
 			<key>streamConnectionID</key>
-			<integer>6644467201289699855</integer>
+			<integer>1111111111111111111</integer>
 		</dict>
 	</array>
 </dict>
@@ -469,7 +469,7 @@ Handling request SETUP with URL rtsp://192.0.2.1/17042016786271387914
 DACP-ID: 0000000000000001
 Active-Remote: 5207040
 type = 110
-streamConnectionID (needed for AES-CTR video decryption key and iv): 6644467201289699855
+streamConnectionID (needed for AES-CTR video decryption key and iv): 1111111111111111111
 raop_rtp_mirror starting mirroring
 raop_rtp_mirror local data port socket 3428 port TCP 7100
 Mirroring initialized successfully
