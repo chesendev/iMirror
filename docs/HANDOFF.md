@@ -56,8 +56,9 @@ These come from `docs/spike-results.md`. Use them; the F0 exit-gate PR moves the
    - Rotation is only the GStreamer stderr line `… h264parse … resolution changed WxH`. The element name changes per connection (`<h264parse0>`, `<h264parse2>`): match `resolution changed (\d+)x(\d+)`, not the element name or column positions.
    - UxPlay's `*** codec is h264: geometry is (w,h)=…` appears **once** per connection (initial size).
    - `*** ERROR: *** invalid ntp_time < gst_audio_pipeline_base_time` is printed dozens of times on audio start and is **not** an error. Never map the generic `*** ERROR:` prefix to `EngineError`.
-   - `ClientDisconnected` = `raop_rtp_mirror->running is no longer true` followed by `Connection closed on socket <n>`. Same pair for Stop Mirroring on the phone, closing the video window, and a ~3 min timeout.
+   - `ClientDisconnected` = `raop_rtp_mirror->running is no longer true` followed by `Connection closed on socket <n>`. Allow intervening lines, including `client may be offline` warnings that also appear mid-session. A warning alone does not indicate a disconnect or engine failure. Same pair for Stop Mirroring on the phone, closing the video window, and a ~3 min timeout.
    - `GStreamer error (video): d3d11videosink_h264 Output window was closed` → `EngineError`.
+   - In `connect-window-closed.txt`, `Begin streaming to GStreamer video pipeline` repeats during teardown after the video error. Do not infer a restart from this line alone.
    - Phone lock prints **nothing**; the session stays connected.
    - The full event → line table is in `spike-results.md`, F0.3, "Q3".
 5. **Decoder:** `d3d12h264dec` (hardware) on the AMD iGPU of a hybrid-GPU laptop. Fine; don't force the dGPU.
