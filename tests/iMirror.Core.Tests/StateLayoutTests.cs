@@ -32,6 +32,16 @@ public sealed class StateLayoutTests
     }
 
     [Fact]
+    public void DraggedHostKeepsItsSizeAndMovesTheChrome()
+    {
+        var layout = LayoutCalculator.ForHost(new(-700, 40, 249, 540), 1.5);
+        Assert.Equal(new PixelRect(-700, 40, 249, 540), layout.Host);
+        Assert.Equal(new PixelRect(-736, 4, 321, 612), layout.Chrome);
+        Assert.Equal(32, layout.Radius);
+        Assert.Throws<ArgumentOutOfRangeException>(() => LayoutCalculator.ForHost(default, 1));
+    }
+
+    [Fact]
     public void PresetsAndBounds()
     {
         var area = new PixelRect(0, 0, 1920, 1080);

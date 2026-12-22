@@ -1,0 +1,161 @@
+using System.ComponentModel;
+using System.Runtime.InteropServices;
+using System.Windows;
+using System.Windows.Interop;
+using System.Windows.Media;
+using iMirror.App.Native;
+using iMirror.App.ViewModels;
+using iMirror.App.Views;
+using iMirror.Core.Layout;
+using Windows.Win32;
+using Windows.Win32.Foundation;
+using Windows.Win32.Graphics.Gdi;
+using Windows.Win32.UI.WindowsAndMessaging;
+
+namespace iMirror.App.Services;
+
+/// <summary>
+/// Shapes HostWindow like a phone and keeps ChromeWindow exactly on top of it. The host is the only window
+/// that is ever moved directly; the overlay follows from its position messages (§9.6).
+/// </summary>
+public sealed class ChromeSync(HostWindow host, ChromeWindow chrome, MainViewModel viewModel) : IDisposable
+{
+    // Portrait size the engine reports by default (F0.3). It shapes the idle phone before any video arrives.
+    private static readonly VideoSize IdleSize = new(498, 1080);
+
+    private HWND hostHandle;
+    private HWND chromeHandle;
+    private HwndSource? source;
+    private (int Width, int Height) shaped;
+    private (int Width, int Height, double Scale) drawn;
+
+    public PixelRect HostBounds
+    {
+        get
+        {
+            if (!PInvoke.GetWindowRect(hostHandle, out RECT r)) throw LastError();
+            return new(r.left, r.top, r.right - r.left, r.bottom - r.top);
+        }
+    }
+
+    public double Scale => VisualTreeHelper.GetDpi(host).DpiScaleX;
+
+    public bool IsHostShown => host.IsVisible && !PInvoke.IsIconic(hostHandle);
+
+    public void Show()
+    {
+        hostHandle = new(new WindowInteropHelper(host).EnsureHandle());
+        source = HwndSource.FromHwnd(hostHandle);
+        source.AddHook(OnHostMessage);
+        DwmHelper.DisableCornerRounding(hostHandle);
+        PlaceHost();
+
+        host.Show();
+        chrome.Owner = host;
+        chromeHandle = new(new WindowInteropHelper(chrome).EnsureHandle());
+        SetChromeStyle(WINDOW_EX_STYLE.WS_EX_TOOLWINDOW | WINDOW_EX_STYLE.WS_EX_NOACTIVATE
+            | WINDOW_EX_STYLE.WS_EX_TRANSPARENT, on: true);
+        Sync();
+        chrome.Show();
+        Sync();
+
+        // Each window gets its own DPI message, and WPF resizes it. Line them up again once both are done.
+        host.DpiChanged += OnDpiChanged;
+        chrome.DpiChanged += OnDpiChanged;
+        chrome.DragStarted += Drag;
+        viewModel.MinimizeRequested += Minimize;
+        viewModel.CloseRequested += host.Close;
+    }
+
+    public void SetClickThrough(bool on) => SetChromeStyle(WINDOW_EX_STYLE.WS_EX_TRANSPARENT, on);
+
+    public void Dispose()
+    {
+        host.DpiChanged -= OnDpiChanged;
+        chrome.DpiChanged -= OnDpiChanged;
+        chrome.DragStarted -= Drag;
+        viewModel.MinimizeRequested -= Minimize;
+        viewModel.CloseRequested -= host.Close;
+        source?.RemoveHook(OnHostMessage);
+    }
+
+    private static Win32Exception LastError() => new(Marshal.GetLastPInvokeError());
+
+    private void PlaceHost()
+    {
+        var monitor = new MONITORINFO { cbSize = (uint)Marshal.SizeOf<MONITORINFO>() };
+        if (!PInvoke.GetMonitorInfo(PInvoke.MonitorFromWindow(hostHandle, MONITOR_FROM_FLAGS.MONITOR_DEFAULTTONEAREST), ref monitor))
+            throw new InvalidOperationException("The monitor work area is not available.");
+
+        RECT area = monitor.rcWork;
+        PixelRect bounds = LayoutCalculator.Calculate(SizePreset.Medium, IdleSize,
+            new(area.left, area.top, area.right - area.left, area.bottom - area.top), Scale).Host;
+        Move(hostHandle, bounds);
+    }
+
+    private nint OnHostMessage(nint window, int message, nint wParam, nint lParam, ref bool handled)
+    {
+        if (message == PInvoke.WM_WINDOWPOSCHANGED) Sync();
+        return 0;
+    }
+
+    private void OnDpiChanged(object sender, DpiChangedEventArgs e) => host.Dispatcher.InvokeAsync(Sync);
+
+    private void Sync()
+    {
+        // A minimized window reports a fake position far off screen.
+        if (PInvoke.IsIconic(hostHandle)) return;
+        double scale = Scale;
+        WindowLayout layout = LayoutCalculator.ForHost(HostBounds, scale);
+        Shape(layout);
+        if (chromeHandle == default) return;
+
+        Move(chromeHandle, layout.Chrome);
+        var size = (layout.Host.Width, layout.Host.Height, scale);
+        if (size == drawn) return;
+        drawn = size;
+        chrome.ApplyLayout(layout, scale);
+    }
+
+    private void Shape(WindowLayout layout)
+    {
+        var size = (layout.Host.Width, layout.Host.Height);
+        if (size == shaped) return;
+        shaped = size; // Set first: SetWindowRgn sends position messages that lead back here.
+
+        // Right and bottom are exclusive, and the ellipse size is a diameter.
+        HRGN region = PInvoke.CreateRoundRectRgn(0, 0, size.Width + 1, size.Height + 1, 2 * layout.Radius, 2 * layout.Radius);
+        if (region.IsNull) throw new InvalidOperationException("CreateRoundRectRgn failed.");
+        if (PInvoke.SetWindowRgn(hostHandle, region, true) == 0)
+        {
+            PInvoke.DeleteObject(region); // Still ours only because the call failed.
+            throw new InvalidOperationException("SetWindowRgn failed.");
+        }
+    }
+
+    private static void Move(HWND window, PixelRect to)
+    {
+        if (!PInvoke.SetWindowPos(window, default, to.X, to.Y, to.Width, to.Height,
+            SET_WINDOW_POS_FLAGS.SWP_NOACTIVATE | SET_WINDOW_POS_FLAGS.SWP_NOZORDER | SET_WINDOW_POS_FLAGS.SWP_NOOWNERZORDER))
+        {
+            throw LastError();
+        }
+    }
+
+    private void SetChromeStyle(WINDOW_EX_STYLE flags, bool on)
+    {
+        var current = (WINDOW_EX_STYLE)PInvoke.GetWindowLong(chromeHandle, WINDOW_LONG_PTR_INDEX.GWL_EXSTYLE);
+        WINDOW_EX_STYLE wanted = on ? current | flags : current & ~flags;
+        if (wanted == current) return;
+        if (PInvoke.SetWindowLong(chromeHandle, WINDOW_LONG_PTR_INDEX.GWL_EXSTYLE, (int)wanted) == 0) throw LastError();
+    }
+
+    private void Minimize() => host.WindowState = WindowState.Minimized;
+
+    /// <summary>Hands the drag to Windows, which runs its normal move loop on the host.</summary>
+    private void Drag()
+    {
+        PInvoke.ReleaseCapture();
+        PInvoke.SendMessage(hostHandle, PInvoke.WM_NCLBUTTONDOWN, PInvoke.HTCAPTION, 0);
+    }
+}
