@@ -1,5 +1,6 @@
 using System.ComponentModel;
 using System.Runtime.InteropServices;
+using System.Windows.Media.Imaging;
 using iMirror.App.Native;
 using Microsoft.Extensions.Logging;
 using Windows.Win32;
@@ -22,6 +23,7 @@ public sealed class WindowEmbedder(ILogger<WindowEmbedder> logger)
 
     private HWND video;
     private HWND host;
+    private HWND stage;
     private WINDOW_STYLE originalStyle;
     private WINDOW_EX_STYLE originalExStyle;
 
@@ -56,7 +58,7 @@ public sealed class WindowEmbedder(ILogger<WindowEmbedder> logger)
     /// <summary>Resizes the video after the host. Asynchronous, so a busy engine cannot stall a window drag.</summary>
     public void Fill()
     {
-        if (video.IsNull || !PInvoke.IsWindow(video)) return;
+        if (video.IsNull || !stage.IsNull || !PInvoke.IsWindow(video)) return;
         try
         {
             Fill(SET_WINDOW_POS_FLAGS.SWP_ASYNCWINDOWPOS);
@@ -65,6 +67,30 @@ public sealed class WindowEmbedder(ILogger<WindowEmbedder> logger)
         {
             logger.LogWarning(exception, "Video window could not be resized");
         }
+    }
+
+    /// <summary>Reads the video where it currently is. Null when there is no video or it cannot be read.</summary>
+    public BitmapSource? Copy() =>
+        !video.IsNull && WindowProbe.IsResponding(video) ? WindowCapture.Copy(video) : null;
+
+    /// <summary>Lends the video to another window of ours, filling it. The host keeps its shape meanwhile.</summary>
+    internal bool TryMoveTo(HWND target)
+    {
+        if (video.IsNull || !stage.IsNull || !WindowProbe.IsResponding(video)) return false;
+        if (PInvoke.SetParent(video, target).IsNull) return false;
+        stage = target;
+        FillParent(target);
+        return true;
+    }
+
+    /// <summary>Ends <see cref="TryMoveTo"/>. The phone may have left or reconnected in between.</summary>
+    internal void MoveBack(HWND from)
+    {
+        if (stage != from) return;
+        stage = default;
+        if (video.IsNull || !PInvoke.IsWindow(video)) return;
+        if (PInvoke.SetParent(video, host).IsNull) logger.LogWarning("Video window could not be moved back");
+        FillParent(host);
     }
 
     /// <summary>
@@ -80,7 +106,7 @@ public sealed class WindowEmbedder(ILogger<WindowEmbedder> logger)
     }
 
     /// <summary>Forgets a window whose process is gone.</summary>
-    public void Forget() => video = default;
+    public void Forget() => video = stage = default;
 
     private void Release(bool show)
     {
@@ -100,7 +126,16 @@ public sealed class WindowEmbedder(ILogger<WindowEmbedder> logger)
         }
         finally
         {
-            video = default;
+            video = stage = default;
+        }
+    }
+
+    private void FillParent(HWND parent)
+    {
+        if (!PInvoke.GetClientRect(parent, out RECT client) || !PInvoke.SetWindowPos(video, default, 0, 0, client.right, client.bottom,
+            SET_WINDOW_POS_FLAGS.SWP_NOACTIVATE | SET_WINDOW_POS_FLAGS.SWP_NOZORDER | SET_WINDOW_POS_FLAGS.SWP_ASYNCWINDOWPOS))
+        {
+            logger.LogWarning("Video window could not be resized, error {ErrorCode}", Marshal.GetLastPInvokeError());
         }
     }
 

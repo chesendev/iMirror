@@ -39,6 +39,9 @@ public sealed class ChromeSync(HostWindow host, ChromeWindow chrome, MainViewMod
 
     public nint HostHandle => hostHandle;
 
+    /// <summary>What the phone sends, not the size on screen.</summary>
+    public VideoSize VideoSize => video;
+
     public PixelRect HostBounds
     {
         get

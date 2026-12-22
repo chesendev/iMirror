@@ -235,8 +235,8 @@ How F0 works:
 - `AudioSessionService` per §12.
 - **Done when:** mute persists across reconnects and across an output device change (plug/unplug headphones).
 
-### F3.3 — Screenshot `[ ]` · Claude Code
-- Approach A, fall back to B if A returns black frames (§12).
+### F3.3 — Screenshot `[~]` · Claude Code
+- `PrintWindow` at full stream size through an off-screen window (§12).
 - **Done when:** screenshots in portrait and landscape match the stream resolution, aren't black, and don't include the bezel or hover bar.
 
 ### F3.4 — Settings persistence `[~]` · Codex (model/store) + Antigravity (wiring)

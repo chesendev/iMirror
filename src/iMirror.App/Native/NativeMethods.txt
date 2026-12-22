@@ -41,3 +41,12 @@ EnumDisplayMonitors
 GetDpiForMonitor
 MONITORINFOEXW
 AllowSetForegroundWindow
+CreateCompatibleBitmap
+CreateCompatibleDC
+DeleteDC
+DeleteObject
+GetDC
+GetSystemMetrics
+PrintWindow
+ReleaseDC
+SelectObject
