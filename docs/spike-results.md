@@ -101,7 +101,7 @@ Captured from `spike/logs/connect-debug.txt` and `spike/logs/connect-visible.txt
 The plan was a matrix: three decoder/sink pipelines (A/B/C), three `-s` sizes, and `-vsync no`. Only **run A** was measured. Chesen rated it 5/5 for smoothness and sharpness ("perfect") and chose to stop there instead of measuring the rest (time-boxed project).
 
 - **B** (`d3d11h264dec` + `d3d11convert` + `d3d11videosink`) and **C** (`d3d12h264dec` + `d3d12convert` + `d3d12videosink`): not measured. The B attempt never connected and its rating is discarded.
-- **`-s` variants:** not measured. Chesen chose the phone's native resolution, `-s 1290x2796@60`, as the default.
+- **`-s` variants:** not compared in F0.2. After testing `-s 1290x2796@60` in F0.3, Chesen chose to omit `-s` and keep the default 1920x1080 bounds.
 - **`-vsync no`:** not measured. Not needed, since the default looked perfectly smooth.
 
 ### Run A: `-n iMirror -nh -p -fps 60 -FPSdata -vs d3d11videosink -as wasapisink`
@@ -151,7 +151,7 @@ Frame rate dips (40–45 fps in some 10 s windows) match idle moments on the pho
 
 ## F0.3 — Log Fixtures
 
-**Status: done (core scenarios).** Chesen ran `spike/f03-fixtures.ps1` once without `-d` (`spike/logs/f03-plain.txt`, with the F0.2 recommended args); the Wi-Fi drop and second-device steps were skipped. Fixtures were curated from that run plus the F0.1/F0.2 logs, and redacted: see [`tests/fixtures/logs/1.74-248d3c2/README.md`](../tests/fixtures/logs/1.74-248d3c2/README.md) for files, args and placeholders. The redaction script is `spike/curate_fixtures.py` (gitignored).
+**Status: done (core scenarios).** Chesen ran `spike/f03-fixtures.ps1` once without `-d` (`spike/logs/f03-plain.txt`, with `-n iMirror -nh -p -fps 60 -vs d3d11videosink -s 1290x2796@60 -as wasapisink` and `GST_DEBUG=h264parse:4`); the Wi-Fi drop and second-device steps were skipped. Fixtures were curated from that run plus the F0.1/F0.2 logs, and redacted: see [`tests/fixtures/logs/1.74-248d3c2/README.md`](../tests/fixtures/logs/1.74-248d3c2/README.md) for files, args and placeholders. The redaction script is `spike/curate_fixtures.py` (gitignored).
 
 | Scenario (PLAN.md F0.3) | Plain | `-d` |
 |---|---|---|
@@ -168,14 +168,14 @@ Frame rate dips (40–45 fps in some 10 s windows) match idle moments on the pho
 |---|---|---|
 | `ServerReady` | `Initialized server socket(s)` | No |
 | `ClientConnected` | `connection request from <name> (<model>) with deviceID = <mac>` | No |
-| Mirroring started | `raop_rtp_mirror starting mirroring`, then `Begin streaming to GStreamer video pipeline` | No |
+| Mirroring started | `raop_rtp_mirror starting mirroring`, then `Begin streaming to GStreamer video pipeline`. The latter repeats after the video window closes (connect-window-closed.txt, lines 585-587). It cannot establish a restart on its own | No |
 | Initial `VideoSizeChanged` | `*** codec is h264: geometry is (w,h)=(498,1080) (source); (x,y)=(711,0); (w,h)=(498,1080)`. Printed **once** per connection | No |
 | Later `VideoSizeChanged` (rotation) | GStreamer, stderr: `… INFO  h264parse gsth264parse.c:…:gst_h264_parse_update_src_caps:<h264parse0> resolution changed 1920x886`. Also printed for the initial size | No, but needs **`GST_DEBUG=h264parse:4`** |
 | `EngineError` (video) | `GStreamer error (video): d3d11videosink_h264 Output window was closed` | No |
-| `ClientDisconnected` | `raop_rtp_mirror->running is no longer true`, then `Connection closed on socket <n>`. The same pair appears for **Stop Mirroring on the phone**, for closing the video window, and for a connection timeout | No |
+| `ClientDisconnected` | `raop_rtp_mirror->running is no longer true`, then `Connection closed on socket <n>`. Intervening lines are possible (session-disconnect-reconnect-lock.txt, lines 289-291). The same pair appears for **Stop Mirroring on the phone**, for closing the video window, and for a connection timeout | No |
 
 - **Resolution changes:** UxPlay itself does **not** log rotation; only the GStreamer `h264parse` INFO line does. **Fallback chosen:** the engine environment adds `GST_DEBUG=h264parse:4`. This costs one or two lines per resolution change. The element name **changes per connection** (`<h264parse0>` on the first connection, `<h264parse2>` after a reconnect), so match on `resolution changed WxH`, not on the element name. Reading the video window's size remains a second fallback. This adds one variable to ARCHITECTURE §10.3; it will be proposed in the F0 results PR (Step 7).
-- **`*** ERROR:` is not an error signal.** Audio prints `*** ERROR: *** invalid ntp_time < gst_audio_pipeline_base_time` dozens of times when audio starts, and mirroring works fine. The parser must not map the generic `*** ERROR:` prefix to `EngineError`.
+- **The `*** ERROR:` prefix alone is inconclusive.** In `session-disconnect-reconnect-lock.txt`, `*** ERROR:   3 seconds since last client feedback request (expected every two seconds); client may be offline` occurs both mid-session and during timeout. The seconds count varies. This warning alone establishes neither a disconnect nor an engine failure. Audio prints `*** ERROR: *** invalid ntp_time < gst_audio_pipeline_base_time` dozens of times when audio starts, and mirroring works fine. The parser must not map the generic `*** ERROR:` prefix to `EngineError`.
 - **`-d` isn't needed** for any event above, and it multiplies output (5,963 lines for one short session), so the release profile stays without `-d`.
 - `GST_DEBUG` lines go to stderr and start with a GStreamer timestamp, PID and thread id (`0:00:04.625587200  72816  65932 INFO …`). The parser should match on the category and message, not on column positions.
 - **Phone lock:** the engine printed nothing while the phone was locked (~17 s) or after it was unlocked, and the session stayed connected. Chesen noted "fps dropped, more stutter and more latency" around that point, with `-s 1290x2796@60`. See the trade-off below.

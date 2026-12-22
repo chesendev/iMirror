@@ -1,6 +1,6 @@
 # UxPlay 1.74 log fixtures (`248d3c2`)
 
-Real stdout + stderr from `uxplay.exe` built at UxPlay commit `248d3c270addc999dca151b765c7ba4868627d46`, recorded in F0.1/F0.2 on Windows 11 with an iPhone 15 Pro Max (iOS 27.2.1).
+Real stdout + stderr from `uxplay.exe` built at UxPlay commit `248d3c270addc999dca151b765c7ba4868627d46`, recorded in F0.1, F0.2 and F0.3 on Windows 11 with an iPhone 15 Pro Max (iOS 27.2.1).
 `UxPlayLogParser` rules must come from these files (AGENTS.md rule 4). If you upgrade the engine, re-record them.
 
 ## Redaction
@@ -15,8 +15,12 @@ Personal data is replaced with consistent placeholders: same value, same placeho
 | UUIDs | `00000000-0000-4000-8000-00000000000N` |
 | `DACP-ID` | `000000000000000N` |
 | Windows user name | `user` |
+| Pairing public key `pk` (plist `<data>`) | 32 bytes of `0x01`, base64, original line wrapping kept |
+| Session IV `eiv` (plist `<data>`) | 16 bytes of `0x02`, base64 |
+| `streamConnectionID` | `1111111111111111111` (same 19-digit length, same value in the plist and the SETUP log line) |
 
-No other changes, except where a file notes otherwise below.
+No other changes, except where a file notes otherwise below. `ekey` is left as recorded: it is encrypted for that one session.
+`pwsh ./scripts/check-fixture-redaction.ps1` (or Windows PowerShell 5.1) fails if any fixture holds a value outside this table; it prints locations only, never values.
 
 ## Files
 
