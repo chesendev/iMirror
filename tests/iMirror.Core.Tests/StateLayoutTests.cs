@@ -21,7 +21,7 @@ public sealed class StateLayoutTests
         Assert.Equal(new PixelRect(-1085, 270, 249, 540), p.Host);
         Assert.Equal(new PixelRect(-1440, 318, 960, 443), l.Host);
         Assert.Equal(32, p.Radius);
-        Assert.Equal(123, l.Radius);
+        Assert.Equal(57, l.Radius);
         Assert.Equal(24d, DpiMath.Dips(margin, scale));
         foreach (var layout in new[] { p, l })
         {

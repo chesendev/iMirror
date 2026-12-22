@@ -17,7 +17,10 @@ public static class DpiMath
         ? scale : throw new ArgumentOutOfRangeException(nameof(scale));
 }
 
-/// <summary>Center on the selected work area. Keep the shadow visible on narrow monitors.</summary>
+/// <summary>
+/// Center on the selected work area. Keep the shadow visible on narrow monitors.
+/// The corner radius follows the short side because rotating a phone does not change its corners.
+/// </summary>
 public static class LayoutCalculator
 {
     public static WindowLayout Calculate(SizePreset preset, VideoSize video, PixelRect area, double scale)
@@ -44,6 +47,6 @@ public static class LayoutCalculator
         int y = checked(area.Y + (area.Height - h) / 2);
         var host = new PixelRect(x, y, w, h);
         var chrome = new PixelRect(x - margin, y - margin, w + 2 * margin, h + 2 * margin);
-        return new(host, chrome, Math.Min(h / 2, DpiMath.Pixels(.128 * w, 1)), 3.5);
+        return new(host, chrome, DpiMath.Pixels(.128 * Math.Min(w, h), 1), 3.5);
     }
 }
