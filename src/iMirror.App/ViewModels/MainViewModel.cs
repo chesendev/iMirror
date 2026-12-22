@@ -1,0 +1,71 @@
+using System.Windows.Threading;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using iMirror.App.Services;
+using iMirror.Core.State;
+
+namespace iMirror.App.ViewModels;
+
+/// <summary>Turns engine status into text and actions for both windows.</summary>
+public sealed partial class MainViewModel : ObservableObject, IDisposable
+{
+    private readonly UxPlayProcessService engine;
+    private readonly Dispatcher dispatcher;
+
+    public MainViewModel(UxPlayProcessService engine, Dispatcher dispatcher)
+    {
+        this.engine = engine;
+        this.dispatcher = dispatcher;
+        engine.StatusChanged += OnStatusChanged;
+        Show(engine.Status);
+    }
+
+    public event Action? MinimizeRequested;
+
+    public event Action? CloseRequested;
+
+    [ObservableProperty]
+    public partial string Title { get; private set; } = "";
+
+    [ObservableProperty]
+    public partial string Detail { get; private set; } = "";
+
+    /// <summary>One or two words for the narrow hover bar.</summary>
+    [ObservableProperty]
+    public partial string ShortStatus { get; private set; } = "";
+
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(RetryCommand))]
+    public partial bool CanRetry { get; private set; }
+
+    public void Dispose() => engine.StatusChanged -= OnStatusChanged;
+
+    [RelayCommand(CanExecute = nameof(CanRetry))]
+    private void Retry() => engine.RequestRetry();
+
+    [RelayCommand]
+    private void Minimize() => MinimizeRequested?.Invoke();
+
+    [RelayCommand]
+    private void Close() => CloseRequested?.Invoke();
+
+    private void OnStatusChanged(EngineStatus status) => dispatcher.InvokeAsync(() => Show(status));
+
+    private void Show(EngineStatus status)
+    {
+        (Title, Detail, ShortStatus) = status.State switch
+        {
+            MirrorState.EngineMissing => ("Engine not found",
+                $"{status.Problem} Build it with scripts/build-engine.sh, then try again.", "No engine"),
+            MirrorState.Starting => ("Starting…", status.Problem ?? "Getting the receiver ready.", "Starting"),
+            MirrorState.Advertising => ("Ready to connect",
+                "On your iPhone, open Control Center → Screen Mirroring → iMirror", "Ready"),
+            MirrorState.Connected or MirrorState.Streaming => ("iPhone connected",
+                "To stop, open Control Center → Screen Mirroring", "Connected"),
+            MirrorState.Recovering => ("Restarting…", status.Problem ?? "The receiver is restarting.", "Restarting"),
+            MirrorState.Error => ("Something went wrong", status.Problem ?? "The receiver keeps stopping.", "Error"),
+            _ => ("Stopped", "", "Stopped")
+        };
+        CanRetry = status.State is MirrorState.EngineMissing or MirrorState.Error;
+    }
+}

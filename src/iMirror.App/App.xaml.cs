@@ -1,6 +1,8 @@
 using System.IO;
 using System.Windows;
 using iMirror.App.Services;
+using iMirror.App.ViewModels;
+using iMirror.App.Views;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
@@ -20,7 +22,10 @@ public partial class App : Application
         var logger = host.Services.GetRequiredService<ILogger<App>>();
         DispatcherUnhandledException += (_, args) => logger.LogCritical(args.Exception, "Unhandled UI exception");
 
-        host.Services.GetRequiredService<MainWindow>().Show();
+        MainWindow = host.Services.GetRequiredService<HostWindow>();
+        ShutdownMode = ShutdownMode.OnMainWindowClose;
+        host.Services.GetRequiredService<ChromeSync>().Show();
+        host.Services.GetRequiredService<HoverBarController>().Start();
         host.Start();
     }
 
@@ -36,7 +41,7 @@ public partial class App : Application
         base.OnExit(e);
     }
 
-    private static IHost BuildHost()
+    private IHost BuildHost()
     {
         // The current directory can be anything (for example System32), so never read settings from it.
         var builder = Host.CreateEmptyApplicationBuilder(new() { ContentRootPath = AppContext.BaseDirectory });
@@ -49,7 +54,12 @@ public partial class App : Application
         builder.Services.AddSingleton(new EngineLocator(AppContext.BaseDirectory));
         builder.Services.AddSingleton<UxPlayProcessService>();
         builder.Services.AddHostedService(services => services.GetRequiredService<UxPlayProcessService>());
-        builder.Services.AddSingleton<MainWindow>();
+        builder.Services.AddSingleton(Dispatcher);
+        builder.Services.AddSingleton<MainViewModel>();
+        builder.Services.AddSingleton<HostWindow>();
+        builder.Services.AddSingleton<ChromeWindow>();
+        builder.Services.AddSingleton<ChromeSync>();
+        builder.Services.AddSingleton<HoverBarController>();
         return builder.Build();
     }
 }

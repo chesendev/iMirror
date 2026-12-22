@@ -46,7 +46,16 @@ public static class LayoutCalculator
         int x = checked(area.X + (area.Width - w) / 2);
         int y = checked(area.Y + (area.Height - h) / 2);
         var host = new PixelRect(x, y, w, h);
-        var chrome = new PixelRect(x - margin, y - margin, w + 2 * margin, h + 2 * margin);
-        return new(host, chrome, DpiMath.Pixels(.128 * Math.Min(w, h), 1), 3.5);
+        return ForHost(host, scale);
+    }
+
+    /// <summary>Everything that follows from where the host actually is, for example while it is dragged.</summary>
+    public static WindowLayout ForHost(PixelRect host, double scale)
+    {
+        if (host.Width <= 0 || host.Height <= 0) throw new ArgumentOutOfRangeException(nameof(host));
+        int margin = DpiMath.Pixels(24, scale);
+        var chrome = new PixelRect(host.X - margin, host.Y - margin,
+            host.Width + 2 * margin, host.Height + 2 * margin);
+        return new(host, chrome, DpiMath.Pixels(.128 * Math.Min(host.Width, host.Height), 1), 3.5);
     }
 }
