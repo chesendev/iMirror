@@ -111,6 +111,9 @@ public sealed class ChromeSync(HostWindow host, ChromeWindow chrome, MainViewMod
                 // Both windows, or the frame and the video could end up on different levels (§9.8).
                 host.Topmost = viewModel.IsPinned;
                 chrome.Topmost = viewModel.IsPinned;
+                // Clicking the overlay never activates us, so the app behind is still the active one. Windows does
+                // not raise an already active window on a click, which would leave us stuck on top of it.
+                if (!viewModel.IsPinned) host.Activate();
                 break;
         }
     }
