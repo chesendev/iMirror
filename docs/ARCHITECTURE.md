@@ -298,7 +298,8 @@ Start the engine with a **clean, explicit environment** so a system-wide GStream
 Parenting a window from another process attaches the two threads' input queues, so a hung engine can freeze our UI. Mitigation:
 
 - Every 1 s, `SendMessageTimeout(video, WM_NULL, …, SMTO_ABORTIFHUNG, 500 ms)`.
-- Two consecutive failures → `SetParent(video, NULL)`, kill the engine, go to `Recovering`.
+- The check runs on a pool thread, because the UI thread may be the one that is stuck.
+- Two consecutive failures → kill the engine, go to `Recovering`. There is no `SetParent(video, NULL)` first: on a hung window that call can block, and killing the process destroys the window anyway.
 
 ## 11. State machine
 

@@ -114,7 +114,7 @@ public sealed class UxPlayProcessService(
                 HandleLine(line.Text);
                 break;
             case Message.WindowResult result when result.Session == session:
-                HandleWindowResult(result.Signal);
+                await HandleWindowResultAsync(result.Signal).ConfigureAwait(false);
                 break;
             case Message.Exited exited when exited.Run == run:
                 logger.LogWarning("Engine exited with code {ExitCode}", exited.Code);
@@ -125,8 +125,15 @@ public sealed class UxPlayProcessService(
         }
     }
 
-    private void HandleWindowResult(Signal signal)
+    private async Task HandleWindowResultAsync(Signal signal)
     {
+        if (signal == Signal.Watchdog && machine.State == MirrorState.Streaming)
+        {
+            logger.LogWarning("Engine stopped responding and is restarted");
+            problem = "UxPlay stopped responding.";
+            await StopEngineAsync().ConfigureAwait(false);
+        }
+
         if (signal == Signal.EmbedTimeout && machine.State == MirrorState.Connected)
             problem = "The video could not be placed in the phone frame, so it stays in its own window.";
         Apply(signal);

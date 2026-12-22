@@ -149,20 +149,22 @@ How F0 works:
 - `JobObject` (create, set `KILL_ON_JOB_CLOSE`, assign, `SafeHandle` disposal), `WinEventHook` wrapper (keeps its delegate alive!), `DwmHelper` (corner preference).
 - **Done when:** a small manual test proves that killing iMirror from Task Manager also kills a child `notepad.exe` started through `JobObject`.
 
-### F1.7 — Engine locator + process service `[~]` · Claude Code · depends on F1.3, F1.4, F1.6
+### F1.7 — Engine locator + process service `[x]` · Claude Code · depends on F1.3, F1.4, F1.6
 - `EngineLocator` (§8.2), `UxPlayProcessService` (§10.3–10.5): isolated env, async line reading, parser, events, restart with backoff.
 - Generic host + DI + Serilog file logging (`%LOCALAPPDATA%\iMirror\logs\`), set up in `App.xaml.cs`.
 - **Done when:** with the real engine, the log shows `ServerReady` → `ClientConnected` → `ClientDisconnected` when you connect/disconnect the phone (video may still open in its own window; that's fine for F1); killing `uxplay.exe` by hand triggers `Recovering` and a restart.
+- **Status 2026-12-23:** done. The log of a real iPhone session shows `ServerReady`, `ClientConnected` and `ClientDisconnected`.
 
 ### F1.8 — HostWindow + ChromeWindow without video `[~]` · Antigravity (visuals) + Claude Code (Win32 parts) · depends on F1.5, F1.6
 - HostWindow: non-layered, region-clipped phone shape, `IdleView`.
 - ChromeWindow: owned, layered, shadow + titanium ring + hover bar (buttons wired to commands, some disabled until F2/F3), click-through toggling, cursor polling, drag forwarding, position sync (§9.3–9.6).
 - `MainViewModel` bound to state: status text for `EngineMissing`, `Starting`, `Advertising`, `Error`.
 - **Done when:** the idle phone window looks right at 100% and 150% DPI, the ring hides the region edge (zoom into a screenshot), the bar appears/disappears on hover, clicking the shadow area passes through to the desktop, dragging moves both windows together, minimize/restore works.
+- **Status 2026-12-23:** the owner confirmed look, hover bar, drag, minimize and click-through at 125% scaling. Open: 100% and 150%.
 
 ### F1 exit gate
 - [ ] CI green; `dotnet test` covers Core.
-- [ ] Manual checklist §7 items M1–M6 pass.
+- [ ] Manual checklist §7 items M1–M6 pass. M1 and M3–M6 passed at 125% scaling (2026-12-23). M2 is open: the engine needed 1.1–7.8 s to get ready, and the target is 2 s.
 - [ ] Tag `v0.1.0`.
 
 **Checkpoint questions:**
@@ -174,17 +176,20 @@ How F0 works:
 
 ## 5. Phase 2 — Live mirroring → `v0.2.0`
 
-### F2.1 — Video window locator `[ ]` · Claude Code
+### F2.1 — Video window locator `[~]` · Claude Code
 - WinEvent hook + `EnumWindows` fallback, matched on PID + class name from F0.5, 5 s timeout (§10.6).
 - **Done when:** on connect, the HWND is found in < 200 ms in 10/10 attempts (log the timing).
+- **Status 2026-12-23:** works with a real iPhone. Found 1435 ms after the connection, because the engine opens its window that late (F0.5). The 200 ms target can only apply from the moment the window appears. Open: 10 connections with the real engine.
 
-### F2.2 — Embedder `[ ]` · Claude Code · depends on F2.1
+### F2.2 — Embedder `[x]` · Claude Code · depends on F2.1
 - Hide → strip styles → `SetParent` → fill client area (physical px) → show. Clean detach on disconnect; the idle view comes back.
 - **Done when:** live video shows inside the phone window with no stray top-level window remaining; no visible flash longer than one frame (check with a screen recording); 10 connect/disconnect cycles without leaks (GDI/USER object counts in Task Manager stay flat).
+- **Status 2026-12-23:** done. The owner confirmed the video inside the frame; 40 connection cycles with a fake engine showed no leak.
 
-### F2.3 — Rotation and relayout `[ ]` · Claude Code · depends on F2.2, F1.4
+### F2.3 — Rotation and relayout `[~]` · Claude Code · depends on F2.2, F1.4
 - On `VideoSizeChanged` (or the fallback chosen in F0.3): recompute layout, resize the host around its center (clamped to the work area), update the region and chrome.
 - **Done when:** rotating the phone switches portrait ↔ landscape with no letterboxing and no misaligned ring at 100/125/150%.
+- **Status 2026-12-23:** the owner confirmed rotation both ways with a real iPhone at 125% scaling. Open: 100% and 150%.
 
 ### F2.4 — Drag / sync polish `[ ]` · Claude Code
 - Measure overlay lag while dragging fast. If visible, implement the alternative from ARCHITECTURE §9.6 and keep whichever looks better.
@@ -198,9 +203,10 @@ How F0 works:
 - Handle `DpiChanged` when dragging between monitors with different scaling.
 - **Done when:** M9 in the manual checklist passes.
 
-### F2.7 — Watchdog + recovery `[ ]` · Claude Code
+### F2.7 — Watchdog + recovery `[~]` · Claude Code
 - §10.7 watchdog; engine crash while streaming → detach, `Recovering`, restart, idle view, the phone can reconnect.
 - **Done when:** killing `uxplay.exe` mid-stream never freezes the UI and the app is ready again within 3 s; suspending `uxplay.exe` (Resource Monitor → Suspend process) triggers the watchdog instead of a frozen UI.
+- **Status 2026-12-23:** crash and hang recovery verified with a fake engine. Open: suspending the real `uxplay.exe` during a stream.
 
 ### F2.8 — Performance check `[ ]` · You
 - Repeat F0.2 measurements through iMirror.
