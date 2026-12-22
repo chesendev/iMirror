@@ -2,6 +2,7 @@ using System.Windows.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using iMirror.App.Services;
+using iMirror.Core.Layout;
 using iMirror.Core.State;
 
 namespace iMirror.App.ViewModels;
@@ -38,10 +39,35 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     [NotifyCanExecuteChangedFor(nameof(RetryCommand))]
     public partial bool CanRetry { get; private set; }
 
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(SizeHint))]
+    public partial SizePreset Size { get; private set; } = SizePreset.Medium;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(PinHint))]
+    public partial bool IsPinned { get; private set; }
+
+    public string SizeHint => $"Size: {Size} (click for {Next(Size)})";
+
+    public string PinHint => IsPinned ? "Always on top: on" : "Always on top: off";
+
     public void Dispose() => engine.StatusChanged -= OnStatusChanged;
 
     [RelayCommand(CanExecute = nameof(CanRetry))]
     private void Retry() => engine.RequestRetry();
+
+    [RelayCommand]
+    private void CycleSize() => Size = Next(Size);
+
+    [RelayCommand]
+    private void TogglePin() => IsPinned = !IsPinned;
+
+    private static SizePreset Next(SizePreset size) => size switch
+    {
+        SizePreset.Small => SizePreset.Medium,
+        SizePreset.Medium => SizePreset.Large,
+        _ => SizePreset.Small
+    };
 
     [RelayCommand]
     private void Minimize() => MinimizeRequested?.Invoke();

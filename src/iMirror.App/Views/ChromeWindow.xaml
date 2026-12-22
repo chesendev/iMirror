@@ -11,21 +11,23 @@
             <Setter Property="Height" Value="26" />
             <Setter Property="Focusable" Value="False" />
             <Setter Property="Foreground" Value="#F5F5F7" />
+            <Setter Property="Background" Value="#01000000" />
             <Setter Property="FontFamily" Value="Segoe Fluent Icons, Segoe MDL2 Assets" />
             <Setter Property="FontSize" Value="11" />
             <Setter Property="ToolTipService.ShowOnDisabled" Value="True" />
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
-                        <Border x:Name="Face" Background="#01000000" CornerRadius="13">
+                        <Border x:Name="Face" Background="{TemplateBinding Background}" CornerRadius="13">
                             <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Face" Property="Background" Value="#33FFFFFF" />
+                                <Setter TargetName="Face" Property="BorderBrush" Value="#99FFFFFF" />
+                                <Setter TargetName="Face" Property="BorderThickness" Value="1" />
                             </Trigger>
                             <Trigger Property="IsPressed" Value="True">
-                                <Setter TargetName="Face" Property="Background" Value="#55FFFFFF" />
+                                <Setter TargetName="Face" Property="Opacity" Value="0.6" />
                             </Trigger>
                             <Trigger Property="IsEnabled" Value="False">
                                 <Setter Property="Opacity" Value="0.35" />
@@ -34,6 +36,16 @@
                     </ControlTemplate>
                 </Setter.Value>
             </Setter>
+        </Style>
+        <Style x:Key="PinButton" TargetType="Button" BasedOn="{StaticResource BarButton}">
+            <Setter Property="Content" Value="&#xE718;" />
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding IsPinned}" Value="True">
+                    <Setter Property="Content" Value="&#xE841;" />
+                    <Setter Property="Background" Value="#F5F5F7" />
+                    <Setter Property="Foreground" Value="#1C1C1E" />
+                </DataTrigger>
+            </Style.Triggers>
         </Style>
     </Window.Resources>
     <Grid>
@@ -61,16 +73,14 @@
                         Command="{Binding CloseCommand}" ToolTip="Close" AutomationProperties.Name="Close" />
                 <Button DockPanel.Dock="Left" Style="{StaticResource BarButton}" Content="&#xE921;"
                         Command="{Binding MinimizeCommand}" ToolTip="Minimize" AutomationProperties.Name="Minimize" />
-                <!-- Not implemented yet: screenshot and mute (F3), size and pin (F2.5). -->
-                <Button DockPanel.Dock="Right" Style="{StaticResource BarButton}" Content="&#xE722;"
-                        IsEnabled="False" ToolTip="Screenshot (coming later)" AutomationProperties.Name="Screenshot" />
-                <Button DockPanel.Dock="Right" Style="{StaticResource BarButton}" Content="&#xE767;"
-                        IsEnabled="False" ToolTip="Mute (coming later)" AutomationProperties.Name="Mute" />
+                <!-- Mute and screenshot join in F3. Until then they would only take room from the drag area. -->
                 <Button DockPanel.Dock="Right" Style="{StaticResource BarButton}" Content="&#xE740;"
-                        IsEnabled="False" ToolTip="Size (coming later)" AutomationProperties.Name="Size" />
-                <Button DockPanel.Dock="Right" Style="{StaticResource BarButton}" Content="&#xE718;"
-                        IsEnabled="False" ToolTip="Always on top (coming later)" AutomationProperties.Name="Always on top" />
-                <Border x:Name="DragArea" Background="#01000000" Cursor="SizeAll" ToolTip="Drag to move">
+                        Command="{Binding CycleSizeCommand}" ToolTip="{Binding SizeHint}"
+                        AutomationProperties.Name="Size" AutomationProperties.HelpText="{Binding SizeHint}" />
+                <Button DockPanel.Dock="Right" Style="{StaticResource PinButton}"
+                        Command="{Binding TogglePinCommand}" ToolTip="{Binding PinHint}"
+                        AutomationProperties.Name="Always on top" AutomationProperties.HelpText="{Binding PinHint}" />
+                <Border x:Name="DragArea" AutomationProperties.AutomationId="DragArea" Background="#01000000" Cursor="SizeAll" ToolTip="Drag to move">
                     <TextBlock Text="{Binding ShortStatus}" Foreground="#D1D1D6" FontSize="11"
                                HorizontalAlignment="Center" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
                 </Border>

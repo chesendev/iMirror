@@ -59,8 +59,9 @@ public static class LayoutCalculator
         WindowLayout centered = Calculate(preset, video, area, scale);
         PixelRect host = centered.Host;
         int margin = host.X - centered.Chrome.X;
-        int x = current.X + (current.Width - host.Width) / 2;
-        int y = current.Y + (current.Height - host.Height) / 2;
+        // Halve each size on its own. Halving the difference would drift a pixel with every odd size.
+        int x = current.X + current.Width / 2 - host.Width / 2;
+        int y = current.Y + current.Height / 2 - host.Height / 2;
         return ForHost(host with
         {
             X = Math.Clamp(x, area.X + margin, area.X + area.Width - margin - host.Width),

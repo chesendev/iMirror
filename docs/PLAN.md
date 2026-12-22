@@ -165,7 +165,7 @@ How F0 works:
 ### F1 exit gate
 - [ ] CI green; `dotnet test` covers Core.
 - [ ] Manual checklist §7 items M1–M6 pass. M1 and M3–M6 passed at 125% scaling (2026-12-23). M2 is open: the engine needed 1.1–7.8 s to get ready, and the target is 2 s.
-- [ ] Tag `v0.1.0`.
+- [x] Tag `v0.1.0`.
 
 **Checkpoint questions:**
 1. Why does the hover logic poll the cursor instead of using WPF `MouseEnter`?
@@ -195,9 +195,10 @@ How F0 works:
 - Measure overlay lag while dragging fast. If visible, implement the alternative from ARCHITECTURE §9.6 and keep whichever looks better.
 - **Done when:** no visible gap between ring and video while dragging (screen recording at 60 fps, check frame by frame).
 
-### F2.5 — Size presets + topmost `[ ]` · Antigravity · *parallel-safe with F2.4*
-- Small/Medium/Large buttons in the hover bar; pin toggles `Topmost` on both windows.
+### F2.5 — Size presets + topmost `[~]` · Antigravity · *parallel-safe with F2.4*
+- One size button in the hover bar cycles Small → Medium → Large; pin toggles `Topmost` on both windows. *Changed from three size buttons: they leave no drag area at the Small size.* Mute and screenshot stay hidden until F3 for the same reason.
 - **Done when:** presets resize correctly on a 1080p and a 1440p/4K monitor; pin state survives minimize/restore.
+- **Status 2026-12-23:** the owner confirmed sizes and pinning at 125% scaling. Open: a 1440p or 4K monitor.
 
 ### F2.6 — Multi-monitor DPI `[ ]` · Claude Code
 - Handle `DpiChanged` when dragging between monitors with different scaling.
