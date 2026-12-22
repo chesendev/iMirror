@@ -1,5 +1,55 @@
+using System.IO;
+using System.Windows;
+using iMirror.App.Services;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Logging;
+using Serilog;
+using Serilog.Events;
+
 namespace iMirror.App;
 
-public partial class App : System.Windows.Application
+public partial class App : Application
 {
+    private IHost? host;
+
+    protected override void OnStartup(StartupEventArgs e)
+    {
+        base.OnStartup(e);
+        host = BuildHost();
+        var logger = host.Services.GetRequiredService<ILogger<App>>();
+        DispatcherUnhandledException += (_, args) => logger.LogCritical(args.Exception, "Unhandled UI exception");
+
+        host.Services.GetRequiredService<MainWindow>().Show();
+        host.Start();
+    }
+
+    protected override void OnExit(ExitEventArgs e)
+    {
+        if (host is not null)
+        {
+            // Run on the thread pool: this thread's dispatcher is shutting down and cannot run continuations.
+            Task.Run(() => host.StopAsync(TimeSpan.FromSeconds(3))).GetAwaiter().GetResult();
+            host.Dispose();
+        }
+
+        base.OnExit(e);
+    }
+
+    private static IHost BuildHost()
+    {
+        // The current directory can be anything (for example System32), so never read settings from it.
+        var builder = Host.CreateEmptyApplicationBuilder(new() { ContentRootPath = AppContext.BaseDirectory });
+        builder.Services.AddSerilog(configuration => configuration
+            .MinimumLevel.Information()
+            .MinimumLevel.Override("Microsoft", LogEventLevel.Warning)
+            .WriteTo.File(Path.Combine(AppPaths.Logs, "imirror-.log"),
+                rollingInterval: RollingInterval.Day, retainedFileCountLimit: 7));
+        builder.Services.AddSingleton(TimeProvider.System);
+        builder.Services.AddSingleton(new EngineLocator(AppContext.BaseDirectory));
+        builder.Services.AddSingleton<UxPlayProcessService>();
+        builder.Services.AddHostedService(services => services.GetRequiredService<UxPlayProcessService>());
+        builder.Services.AddSingleton<MainWindow>();
+        return builder.Build();
+    }
 }
