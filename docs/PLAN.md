@@ -226,10 +226,10 @@ How F0 works:
 
 ## 6. Phase 3 — Polish & ship → `v1.0.0`
 
-### F3.1 — Tray `[x]` · Antigravity
+### F3.1 — Tray `[~]` · Antigravity
 - `H.NotifyIcon.Wpf`; close button hides to tray; tray menu per ARCHITECTURE §12; auto-show on connect.
 - **Done when:** close → app keeps advertising; phone connects → window appears; Quit kills the engine (check Task Manager).
-- **Status 2026-12-23:** the owner confirmed closing to the tray, showing on connect and Quit.
+- **Status 2026-12-23:** checked with a fake engine and approved for merge. Open: the tray icon, its menu and Quit on screen, and showing on connect with a real iPhone.
 
 ### F3.2 — Mute `[ ]` · Claude Code
 - `AudioSessionService` per §12.
@@ -241,7 +241,7 @@ How F0 works:
 
 ### F3.4 — Settings persistence `[~]` · Codex (model/store) + Antigravity (wiring)
 - **Done when:** preset, pin, mute and last position (per monitor) are restored on next launch; a corrupted JSON file falls back to defaults with a log warning.
-- **Status 2026-12-23:** the owner confirmed size and position after a restart. Open: mute (F3.2) and a second monitor.
+- **Status 2026-12-23:** checked with a fake engine and approved for merge. Open: a check by the owner, mute (F3.2) and a second monitor.
 
 ### F3.5 — Firewall & first run `[ ]` · Claude Code
 - First run: if the engine starts but the phone can't see "iMirror", show a hint. Optional "Fix firewall" button that runs (elevated, after asking the user):
