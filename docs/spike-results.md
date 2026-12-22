@@ -196,7 +196,7 @@ Frame rate dips (40–45 fps in some 10 s windows) match idle moments on the pho
 | `AllowsTransparency="False"` | Yes |
 | `AllowsTransparency="True"` (`WS_EX_LAYERED` confirmed in the log: ex-style `0x000C0000`) | **Yes** |
 
-- **Q4:** the embedded HWND renders in **both** modes. The expected failure in a layered window did not happen, which **contradicts the stated reason for D-004**. The two-window model itself was not tested. The decision and its reason are open for review in the F0 exit gate.
+- **Q4:** the embedded HWND renders in **both** modes. The expected failure in a layered window did not happen, which **contradicts the stated reason for D-004**. The two-window model itself was not tested. It stays, because WPF still cannot draw over the video; the reason in D-004 was corrected in the F0 exit gate.
 - `SetParent`, the style changes and `MoveWindow` succeeded in both modes.
 
 ## F0.5 — Video Window Behavior

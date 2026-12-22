@@ -107,9 +107,9 @@ How F0 works:
 - **Done when:** Q7 is answered.
 
 ### F0 exit gate
-- [ ] `docs/spike-results.md` answers Q1–Q8 with evidence.
+- [x] `docs/spike-results.md` answers Q1–Q8 with evidence.
 - [x] D-006 (UxPlay version) is decided and pinned in `ARCHITECTURE.md`.
-- [ ] Any decision that F0 contradicted is updated in `ARCHITECTURE.md` (with a short "changed because" note).
+- [x] Any decision that F0 contradicted is updated in `ARCHITECTURE.md` (with a short "changed because" note).
 
 **Checkpoint questions — answer in your own words before F1:**
 1. Why can't a layered window show a child HWND from another process?
