@@ -149,12 +149,12 @@ How F0 works:
 - `JobObject` (create, set `KILL_ON_JOB_CLOSE`, assign, `SafeHandle` disposal), `WinEventHook` wrapper (keeps its delegate alive!), `DwmHelper` (corner preference).
 - **Done when:** a small manual test proves that killing iMirror from Task Manager also kills a child `notepad.exe` started through `JobObject`.
 
-### F1.7 — Engine locator + process service `[ ]` · Claude Code · depends on F1.3, F1.4, F1.6
+### F1.7 — Engine locator + process service `[~]` · Claude Code · depends on F1.3, F1.4, F1.6
 - `EngineLocator` (§8.2), `UxPlayProcessService` (§10.3–10.5): isolated env, async line reading, parser, events, restart with backoff.
 - Generic host + DI + Serilog file logging (`%LOCALAPPDATA%\iMirror\logs\`), set up in `App.xaml.cs`.
 - **Done when:** with the real engine, the log shows `ServerReady` → `ClientConnected` → `ClientDisconnected` when you connect/disconnect the phone (video may still open in its own window; that's fine for F1); killing `uxplay.exe` by hand triggers `Recovering` and a restart.
 
-### F1.8 — HostWindow + ChromeWindow without video `[ ]` · Antigravity (visuals) + Claude Code (Win32 parts) · depends on F1.5, F1.6
+### F1.8 — HostWindow + ChromeWindow without video `[~]` · Antigravity (visuals) + Claude Code (Win32 parts) · depends on F1.5, F1.6
 - HostWindow: non-layered, region-clipped phone shape, `IdleView`.
 - ChromeWindow: owned, layered, shadow + titanium ring + hover bar (buttons wired to commands, some disabled until F2/F3), click-through toggling, cursor polling, drag forwarding, position sync (§9.3–9.6).
 - `MainViewModel` bound to state: status text for `EngineMissing`, `Starting`, `Advertising`, `Error`.
