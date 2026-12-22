@@ -10,8 +10,8 @@ namespace iMirror.App.Services;
 
 /// <summary>Follows the phone connection and puts its video window into the phone frame. Runs on the UI thread.</summary>
 public sealed class VideoPresenter(
-    UxPlayProcessService engine, VideoWindowLocator locator, WindowEmbedder embedder, ChromeSync sync,
-    HostWindow host, Dispatcher dispatcher, ILogger<VideoPresenter> logger) : IDisposable
+    UxPlayProcessService engine, VideoWindowLocator locator, WindowEmbedder embedder, EngineWatchdog watchdog,
+    ChromeSync sync, HostWindow host, Dispatcher dispatcher, ILogger<VideoPresenter> logger) : IDisposable
 {
     private CancellationTokenSource? connection;
     private int session;
@@ -67,6 +67,7 @@ public sealed class VideoPresenter(
             token.ThrowIfCancellationRequested();
             bool embedded = window != 0 && embedder.TryEmbed(window, sync.HostHandle);
             engine.ReportWindow(status.Session, embedded ? Signal.Embedded : Signal.EmbedTimeout);
+            if (embedded) _ = WatchAsync(window, status.Session, token);
         }
         catch (OperationCanceledException)
         {
@@ -77,6 +78,20 @@ public sealed class VideoPresenter(
             // Nobody awaits this method, so without this the failure would be silent.
             logger.LogError(exception, "Showing the video failed");
             engine.ReportWindow(status.Session, Signal.EmbedTimeout);
+        }
+    }
+
+    private async Task WatchAsync(nint window, int watchedSession, CancellationToken token)
+    {
+        try
+        {
+            // Stay off the UI thread: it may be the one that is stuck, and only killing the engine frees it.
+            if (await watchdog.WatchAsync(window, token).ConfigureAwait(false))
+                engine.ReportWindow(watchedSession, Signal.Watchdog);
+        }
+        catch (OperationCanceledException)
+        {
+            // The phone left or the app closes.
         }
     }
 

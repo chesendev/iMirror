@@ -174,15 +174,15 @@ How F0 works:
 
 ## 5. Phase 2 — Live mirroring → `v0.2.0`
 
-### F2.1 — Video window locator `[ ]` · Claude Code
+### F2.1 — Video window locator `[~]` · Claude Code
 - WinEvent hook + `EnumWindows` fallback, matched on PID + class name from F0.5, 5 s timeout (§10.6).
 - **Done when:** on connect, the HWND is found in < 200 ms in 10/10 attempts (log the timing).
 
-### F2.2 — Embedder `[ ]` · Claude Code · depends on F2.1
+### F2.2 — Embedder `[~]` · Claude Code · depends on F2.1
 - Hide → strip styles → `SetParent` → fill client area (physical px) → show. Clean detach on disconnect; the idle view comes back.
 - **Done when:** live video shows inside the phone window with no stray top-level window remaining; no visible flash longer than one frame (check with a screen recording); 10 connect/disconnect cycles without leaks (GDI/USER object counts in Task Manager stay flat).
 
-### F2.3 — Rotation and relayout `[ ]` · Claude Code · depends on F2.2, F1.4
+### F2.3 — Rotation and relayout `[~]` · Claude Code · depends on F2.2, F1.4
 - On `VideoSizeChanged` (or the fallback chosen in F0.3): recompute layout, resize the host around its center (clamped to the work area), update the region and chrome.
 - **Done when:** rotating the phone switches portrait ↔ landscape with no letterboxing and no misaligned ring at 100/125/150%.
 
@@ -198,7 +198,7 @@ How F0 works:
 - Handle `DpiChanged` when dragging between monitors with different scaling.
 - **Done when:** M9 in the manual checklist passes.
 
-### F2.7 — Watchdog + recovery `[ ]` · Claude Code
+### F2.7 — Watchdog + recovery `[~]` · Claude Code
 - §10.7 watchdog; engine crash while streaming → detach, `Recovering`, restart, idle view, the phone can reconnect.
 - **Done when:** killing `uxplay.exe` mid-stream never freezes the UI and the app is ready again within 3 s; suspending `uxplay.exe` (Resource Monitor → Suspend process) triggers the watchdog instead of a frozen UI.
 

@@ -63,6 +63,7 @@ public partial class App : Application
         builder.Services.AddSingleton<HoverBarController>();
         builder.Services.AddSingleton<VideoWindowLocator>();
         builder.Services.AddSingleton<WindowEmbedder>();
+        builder.Services.AddSingleton<EngineWatchdog>();
         builder.Services.AddSingleton<VideoPresenter>();
         return builder.Build();
     }
