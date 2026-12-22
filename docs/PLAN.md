@@ -131,20 +131,20 @@ How F0 works:
 - `scripts/check-no-binaries.ps1`: fails if `git ls-files` contains `*.exe`, `*.dll`, or anything under `engine/`.
 - **Done when:** CI is green on a PR; a test PR that adds a dummy `.dll` fails CI.
 
-### F1.3 — UxPlay args builder `[ ]` · Codex · *parallel-safe*
+### F1.3 — UxPlay args builder `[x]` · Codex · *parallel-safe*
 - `UxPlayOptions` record + `UxPlayArgsBuilder` (ARCHITECTURE §10.2). Release vs diagnostic profiles.
 - **Done when:** unit tests cover the default profile, diagnostic profile, a name with spaces/UTF-8, and the `-vs` value with properties quoted correctly.
 
-### F1.4 — UxPlay log parser `[ ]` · Codex · *parallel-safe* · depends on F0.3
+### F1.4 — UxPlay log parser `[x]` · Codex · *parallel-safe* · depends on F0.3
 - `EngineEvent` types + `UxPlayLogParser` built **only** from `tests/fixtures/logs/`.
 - **Done when:** every fixture file has a test asserting the exact event sequence; unknown lines produce no event; the parser never throws on random input (one fuzz-style test with garbage lines).
 
-### F1.5 — State machine + layout math `[ ]` · Codex · *parallel-safe*
+### F1.5 — State machine + layout math `[x]` · Codex · *parallel-safe*
 - `MirrorStateMachine` exactly as in ARCHITECTURE §11 (pure; time passed in for backoff).
 - `LayoutCalculator` + `DpiMath`: presets, portrait/landscape, corner radius ratio, chrome margin, physical px rounding.
 - **Done when:** every arrow in the state diagram has a test; layout tests at 100/125/150/175% DPI and on both orientations, with expected rects written out by hand in the test.
 
-### F1.6 — Native layer `[ ]` · Claude Code · depends on F1.1
+### F1.6 — Native layer `[x]` · Claude Code · depends on F1.1
 - Add `Microsoft.Windows.CsWin32`, `NativeMethods.txt` with only the APIs we need.
 - `JobObject` (create, set `KILL_ON_JOB_CLOSE`, assign, `SafeHandle` disposal), `WinEventHook` wrapper (keeps its delegate alive!), `DwmHelper` (corner preference).
 - **Done when:** a small manual test proves that killing iMirror from Task Manager also kills a child `notepad.exe` started through `JobObject`.
