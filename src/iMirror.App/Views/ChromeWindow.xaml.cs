@@ -10,6 +10,12 @@ public partial class ChromeWindow : Window
 {
     // The ring straddles the jagged region edge: this much outside it, the rest inside (§9.4).
     private const double RingOutside = 1.5;
+    // Below this width the buttons need the room that the status text would take.
+    private const double CompactWidth = 240;
+
+    private static readonly DependencyPropertyKey IsCompactKey = DependencyProperty.RegisterReadOnly(
+        nameof(IsCompact), typeof(bool), typeof(ChromeWindow), new PropertyMetadata(false));
+
     private static readonly Duration FadeTime = new(TimeSpan.FromMilliseconds(150));
 
     public ChromeWindow(MainViewModel viewModel)
@@ -24,6 +30,9 @@ public partial class ChromeWindow : Window
     }
 
     public event Action? DragStarted;
+
+    /// <summary>True on a narrow phone, where the bar keeps only what fits next to a usable drag area.</summary>
+    public bool IsCompact => (bool)GetValue(IsCompactKey.DependencyProperty);
 
     /// <summary>Hover bar bounds in physical screen pixels, matching GetCursorPos.</summary>
     public PixelRect BarBounds
@@ -43,6 +52,9 @@ public partial class ChromeWindow : Window
         double radius = DpiMath.Dips(layout.Radius, scale);
         double width = DpiMath.Dips(layout.Host.Width, scale);
         double height = DpiMath.Dips(layout.Host.Height, scale);
+
+        SetValue(IsCompactKey, width < CompactWidth);
+        StatusText.Visibility = IsCompact ? Visibility.Collapsed : Visibility.Visible;
 
         Shadow.Margin = new Thickness(margin);
         Shadow.CornerRadius = new CornerRadius(radius);

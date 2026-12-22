@@ -231,7 +231,7 @@ How F0 works:
 - **Done when:** close → app keeps advertising; phone connects → window appears; Quit kills the engine (check Task Manager).
 - **Status 2026-12-23:** checked with a fake engine and approved for merge. Open: the tray icon, its menu and Quit on screen, and showing on connect with a real iPhone.
 
-### F3.2 — Mute `[ ]` · Claude Code
+### F3.2 — Mute `[~]` · Claude Code
 - `AudioSessionService` per §12.
 - **Done when:** mute persists across reconnects and across an output device change (plug/unplug headphones).
 

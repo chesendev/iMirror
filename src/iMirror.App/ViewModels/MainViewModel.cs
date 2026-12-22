@@ -21,6 +21,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         this.settings = settings;
         Size = settings.Current.Size;
         IsPinned = settings.Current.IsPinned;
+        IsMuted = settings.Current.IsMuted;
         this.dispatcher = dispatcher;
         engine.StatusChanged += OnStatusChanged;
         Show(engine.Status);
@@ -52,9 +53,15 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     [NotifyPropertyChangedFor(nameof(PinHint))]
     public partial bool IsPinned { get; private set; }
 
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(MuteHint))]
+    public partial bool IsMuted { get; private set; }
+
     public string SizeHint => $"Size: {Size} (click for {Next(Size)})";
 
     public string PinHint => IsPinned ? "Always on top: on" : "Always on top: off";
+
+    public string MuteHint => IsMuted ? "iPhone sound: muted" : "iPhone sound: on";
 
     public void Dispose() => engine.StatusChanged -= OnStatusChanged;
 
@@ -73,6 +80,13 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     {
         IsPinned = !IsPinned;
         settings.Update(s => s with { IsPinned = IsPinned });
+    }
+
+    [RelayCommand]
+    private void ToggleMute()
+    {
+        IsMuted = !IsMuted;
+        settings.Update(s => s with { IsMuted = IsMuted });
     }
 
     private static SizePreset Next(SizePreset size) => size switch
