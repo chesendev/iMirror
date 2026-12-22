@@ -14,20 +14,34 @@ namespace iMirror.App;
 public partial class App : Application
 {
     private IHost? host;
+    private SingleInstance? instance;
 
     protected override void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
+        ShutdownMode = ShutdownMode.OnExplicitShutdown;
+        instance = SingleInstance.TryAcquire();
+        if (instance is null)
+        {
+            Shutdown();
+            return;
+        }
+
         host = BuildHost();
         var logger = host.Services.GetRequiredService<ILogger<App>>();
         DispatcherUnhandledException += (_, args) => logger.LogCritical(args.Exception, "Unhandled UI exception");
 
         MainWindow = host.Services.GetRequiredService<HostWindow>();
-        ShutdownMode = ShutdownMode.OnMainWindowClose;
+        var windows = host.Services.GetRequiredService<WindowLifetime>();
+        windows.Start();
         host.Services.GetRequiredService<ChromeSync>().Show();
         host.Services.GetRequiredService<HoverBarController>().Start();
         host.Services.GetRequiredService<VideoPresenter>().Start();
+        host.Services.GetRequiredService<TrayIconService>().Start();
         host.Start();
+
+        SessionEnding += (_, _) => windows.Quit();
+        instance.OnShowRequested(() => Dispatcher.InvokeAsync(windows.Show));
     }
 
     protected override void OnExit(ExitEventArgs e)
@@ -39,6 +53,7 @@ public partial class App : Application
             host.Dispose();
         }
 
+        instance?.Dispose();
         base.OnExit(e);
     }
 
@@ -62,6 +77,8 @@ public partial class App : Application
         builder.Services.AddSingleton<ChromeWindow>();
         builder.Services.AddSingleton<ChromeSync>();
         builder.Services.AddSingleton<HoverBarController>();
+        builder.Services.AddSingleton<WindowLifetime>();
+        builder.Services.AddSingleton<TrayIconService>();
         builder.Services.AddSingleton<VideoWindowLocator>();
         builder.Services.AddSingleton<WindowEmbedder>();
         builder.Services.AddSingleton<EngineWatchdog>();

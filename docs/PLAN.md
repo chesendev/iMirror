@@ -226,7 +226,7 @@ How F0 works:
 
 ## 6. Phase 3 — Polish & ship → `v1.0.0`
 
-### F3.1 — Tray `[ ]` · Antigravity
+### F3.1 — Tray `[~]` · Antigravity
 - `H.NotifyIcon.Wpf`; close button hides to tray; tray menu per ARCHITECTURE §12; auto-show on connect.
 - **Done when:** close → app keeps advertising; phone connects → window appears; Quit kills the engine (check Task Manager).
 

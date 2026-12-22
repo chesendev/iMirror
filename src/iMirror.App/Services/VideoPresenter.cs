@@ -1,6 +1,4 @@
-using System.ComponentModel;
 using System.Windows.Threading;
-using iMirror.App.Views;
 using iMirror.Core.Engine;
 using iMirror.Core.Layout;
 using iMirror.Core.State;
@@ -11,7 +9,7 @@ namespace iMirror.App.Services;
 /// <summary>Follows the phone connection and puts its video window into the phone frame. Runs on the UI thread.</summary>
 public sealed class VideoPresenter(
     UxPlayProcessService engine, VideoWindowLocator locator, WindowEmbedder embedder, EngineWatchdog watchdog,
-    ChromeSync sync, HostWindow host, Dispatcher dispatcher, ILogger<VideoPresenter> logger) : IDisposable
+    ChromeSync sync, WindowLifetime windows, Dispatcher dispatcher, ILogger<VideoPresenter> logger) : IDisposable
 {
     private CancellationTokenSource? connection;
     private int session;
@@ -21,7 +19,7 @@ public sealed class VideoPresenter(
         engine.StatusChanged += OnStatusChanged;
         engine.EngineEventReceived += OnEngineEvent;
         sync.HostResized += embedder.Fill;
-        host.Closing += OnHostClosing;
+        windows.Quitting += OnQuitting;
     }
 
     public void Dispose()
@@ -29,7 +27,7 @@ public sealed class VideoPresenter(
         engine.StatusChanged -= OnStatusChanged;
         engine.EngineEventReceived -= OnEngineEvent;
         sync.HostResized -= embedder.Fill;
-        host.Closing -= OnHostClosing;
+        windows.Quitting -= OnQuitting;
         connection?.Dispose();
     }
 
@@ -61,6 +59,7 @@ public sealed class VideoPresenter(
             if (connection is not null && session == status.Session) return;
             Release(engineIsGone: false);
             session = status.Session;
+            windows.ShowQuietly();
             connection = new CancellationTokenSource();
             CancellationToken token = connection.Token;
             nint window = await locator.FindAsync(status.ProcessId, token);
@@ -111,7 +110,7 @@ public sealed class VideoPresenter(
         engine.KillEngine();
     }
 
-    private void OnHostClosing(object? sender, CancelEventArgs e)
+    private void OnQuitting()
     {
         // Detach before the host is destroyed: destroying it would also destroy a window of another process.
         engine.StatusChanged -= OnStatusChanged;

@@ -40,3 +40,4 @@ WM_NULL
 EnumDisplayMonitors
 GetDpiForMonitor
 MONITORINFOEXW
+AllowSetForegroundWindow
