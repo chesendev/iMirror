@@ -61,8 +61,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
             MirrorState.Advertising when status.Problem is not null => ("Video is in another window", status.Problem, "Connected"),
             MirrorState.Advertising => ("Ready to connect",
                 "On your iPhone, open Control Center → Screen Mirroring → iMirror", "Ready"),
-            MirrorState.Connected or MirrorState.Streaming => ("iPhone connected",
-                "To stop, open Control Center → Screen Mirroring", "Connected"),
+            MirrorState.Connected or MirrorState.Streaming => ("iPhone connected", "Opening the video…", "Connected"),
             MirrorState.Recovering => ("Restarting…", status.Problem ?? "The receiver is restarting.", "Restarting"),
             MirrorState.Error => ("Something went wrong", status.Problem ?? "The receiver keeps stopping.", "Error"),
             _ => ("Stopped", "", "Stopped")

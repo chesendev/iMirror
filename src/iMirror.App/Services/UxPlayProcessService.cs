@@ -34,7 +34,7 @@ public sealed class UxPlayProcessService(
     private readonly long startedAt = time.GetTimestamp();
     private MirrorStateMachine machine = new(engineFound: true);
     private UxPlayLogParser parser = new();
-    private EngineProcess? engine;
+    private volatile EngineProcess? engine;
     private int run;
     private int session;
     private string? problem;
@@ -48,6 +48,9 @@ public sealed class UxPlayProcessService(
     public EngineStatus Status { get; private set; } = new(MirrorState.Starting);
 
     public void RequestRetry() => messages.Writer.TryWrite(new Message.Retry());
+
+    /// <summary>For an engine that no longer responds. It restarts like after a crash. Safe from any thread.</summary>
+    public void KillEngine() => engine?.Kill();
 
     /// <summary>Reports what happened to the video window of one phone connection.</summary>
     public void ReportWindow(int connection, Signal signal) =>
@@ -203,8 +206,9 @@ public sealed class UxPlayProcessService(
     {
         if (engine is null) return;
         run++; // Anything still queued from this process is now stale.
-        await engine.DisposeAsync().ConfigureAwait(false);
+        EngineProcess stopping = engine;
         engine = null;
+        await stopping.DisposeAsync().ConfigureAwait(false);
     }
 
     private static bool IsAnotherEngineRunning()

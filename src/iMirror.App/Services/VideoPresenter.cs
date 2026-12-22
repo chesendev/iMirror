@@ -1,50 +1,88 @@
+using System.ComponentModel;
 using System.Windows.Threading;
+using iMirror.App.Views;
 using iMirror.Core.State;
+using Microsoft.Extensions.Logging;
 
 namespace iMirror.App.Services;
 
-/// <summary>Follows the phone connection and takes care of its video window. Runs on the UI thread.</summary>
+/// <summary>Follows the phone connection and puts its video window into the phone frame. Runs on the UI thread.</summary>
 public sealed class VideoPresenter(
-    UxPlayProcessService engine, VideoWindowLocator locator, Dispatcher dispatcher) : IDisposable
+    UxPlayProcessService engine, VideoWindowLocator locator, WindowEmbedder embedder, ChromeSync sync,
+    HostWindow host, Dispatcher dispatcher, ILogger<VideoPresenter> logger) : IDisposable
 {
-    private CancellationTokenSource? search;
+    private CancellationTokenSource? connection;
+    private int session;
 
-    public void Start() => engine.StatusChanged += OnStatusChanged;
+    public void Start()
+    {
+        engine.StatusChanged += OnStatusChanged;
+        sync.HostResized += embedder.Fill;
+        host.Closing += OnHostClosing;
+    }
 
     public void Dispose()
     {
         engine.StatusChanged -= OnStatusChanged;
-        StopSearch();
+        sync.HostResized -= embedder.Fill;
+        host.Closing -= OnHostClosing;
+        connection?.Dispose();
     }
 
     private void OnStatusChanged(EngineStatus status) => dispatcher.InvokeAsync(() => FollowAsync(status));
 
     private async Task FollowAsync(EngineStatus status)
     {
-        if (status.State != MirrorState.Connected)
-        {
-            StopSearch();
-            return;
-        }
-
-        if (search is not null) return;
-        search = new CancellationTokenSource();
-        CancellationToken token = search.Token;
         try
         {
-            if (await locator.FindAsync(status.ProcessId, token) == 0)
-                engine.ReportWindow(status.Session, Signal.EmbedTimeout);
+            if (status.State is not (MirrorState.Connected or MirrorState.Streaming))
+            {
+                Release(engineIsGone: status.ProcessId == 0);
+                return;
+            }
+
+            if (connection is not null && session == status.Session) return;
+            Release(engineIsGone: false);
+            session = status.Session;
+            connection = new CancellationTokenSource();
+            CancellationToken token = connection.Token;
+            nint window = await locator.FindAsync(status.ProcessId, token);
+            token.ThrowIfCancellationRequested();
+            bool embedded = window != 0 && embedder.TryEmbed(window, sync.HostHandle);
+            engine.ReportWindow(status.Session, embedded ? Signal.Embedded : Signal.EmbedTimeout);
         }
         catch (OperationCanceledException)
         {
             // The phone left first.
         }
+        catch (Exception exception)
+        {
+            // Nobody awaits this method, so without this the failure would be silent.
+            logger.LogError(exception, "Showing the video failed");
+            engine.ReportWindow(status.Session, Signal.EmbedTimeout);
+        }
     }
 
-    private void StopSearch()
+    private void Release(bool engineIsGone)
     {
-        search?.Cancel();
-        search?.Dispose();
-        search = null;
+        connection?.Cancel();
+        connection?.Dispose();
+        connection = null;
+        if (engineIsGone) embedder.Forget();
+        else if (!embedder.TryDetach()) KillHungEngine();
+    }
+
+    private void KillHungEngine()
+    {
+        logger.LogWarning("Engine window does not respond, stopping the engine");
+        embedder.Forget();
+        engine.KillEngine();
+    }
+
+    private void OnHostClosing(object? sender, CancelEventArgs e)
+    {
+        // Detach before the host is destroyed: destroying it would also destroy a window of another process.
+        engine.StatusChanged -= OnStatusChanged;
+        Release(engineIsGone: false);
     }
 }
