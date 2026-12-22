@@ -11,7 +11,9 @@ using Microsoft.Extensions.Logging;
 namespace iMirror.App.Services;
 
 /// <param name="Problem">A sentence for the user when something needs attention, otherwise null.</param>
-public sealed record EngineStatus(MirrorState State, string? Problem = null);
+/// <param name="ProcessId">The running engine, or 0.</param>
+/// <param name="Session">Counts phone connections, so late window results cannot touch a newer one.</param>
+public sealed record EngineStatus(MirrorState State, string? Problem = null, int ProcessId = 0, int Session = 0);
 
 /// <summary>
 /// Runs the engine and restarts it after a crash. One loop owns the state machine and the parser, so output
@@ -25,6 +27,7 @@ public sealed class UxPlayProcessService(
         public sealed record Line(int Run, string Text) : Message;
         public sealed record Exited(int Run, int Code) : Message;
         public sealed record Retry : Message;
+        public sealed record WindowResult(int Session, Signal Signal) : Message;
     }
 
     private readonly Channel<Message> messages = Channel.CreateUnbounded<Message>(new() { SingleReader = true });
@@ -33,6 +36,7 @@ public sealed class UxPlayProcessService(
     private UxPlayLogParser parser = new();
     private EngineProcess? engine;
     private int run;
+    private int session;
     private string? problem;
 
     /// <summary>Raised on a background thread. View models marshal to the dispatcher.</summary>
@@ -44,6 +48,10 @@ public sealed class UxPlayProcessService(
     public EngineStatus Status { get; private set; } = new(MirrorState.Starting);
 
     public void RequestRetry() => messages.Writer.TryWrite(new Message.Retry());
+
+    /// <summary>Reports what happened to the video window of one phone connection.</summary>
+    public void ReportWindow(int connection, Signal signal) =>
+        messages.Writer.TryWrite(new Message.WindowResult(connection, signal));
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
@@ -102,6 +110,9 @@ public sealed class UxPlayProcessService(
             case Message.Line line when line.Run == run:
                 HandleLine(line.Text);
                 break;
+            case Message.WindowResult result when result.Session == session:
+                HandleWindowResult(result.Signal);
+                break;
             case Message.Exited exited when exited.Run == run:
                 logger.LogWarning("Engine exited with code {ExitCode}", exited.Code);
                 problem = "UxPlay stopped unexpectedly.";
@@ -109,6 +120,13 @@ public sealed class UxPlayProcessService(
                 Apply(Signal.Exit);
                 break;
         }
+    }
+
+    private void HandleWindowResult(Signal signal)
+    {
+        if (signal == Signal.EmbedTimeout && machine.State == MirrorState.Connected)
+            problem = "The video could not be placed in the phone frame, so it stays in its own window.";
+        Apply(signal);
     }
 
     private void HandleLine(string text)
@@ -123,9 +141,12 @@ public sealed class UxPlayProcessService(
                 Apply(Signal.Ready);
                 break;
             case EngineEvent.ClientConnected:
+                problem = null;
+                session++;
                 Apply(Signal.Connect);
                 break;
             case EngineEvent.ClientDisconnected:
+                problem = null;
                 Apply(Signal.Disconnect);
                 break;
             case EngineEvent.VideoSizeChanged:
@@ -204,10 +225,10 @@ public sealed class UxPlayProcessService(
 
     private void Publish()
     {
-        var status = new EngineStatus(machine.State, problem);
+        var status = new EngineStatus(machine.State, problem, engine?.Id ?? 0, session);
         if (status == Status) return;
+        if (status.State != Status.State) logger.LogInformation("State {MirrorState}", status.State);
         Status = status;
-        logger.LogInformation("State {MirrorState}", status.State);
         StatusChanged?.Invoke(status);
     }
 }
