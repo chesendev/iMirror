@@ -1,6 +1,7 @@
 using System.Windows;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
+using System.Windows.Threading;
 using iMirror.App.ViewModels;
 using iMirror.Core.Layout;
 
@@ -64,10 +65,29 @@ public partial class ChromeWindow : Window
         clip.Freeze();
         ShadowLayer.Clip = clip;
 
+        Flash.Margin = new Thickness(margin);
+        Flash.CornerRadius = new CornerRadius(radius);
+
         Ring.Margin = new Thickness(margin - RingOutside);
         Ring.BorderThickness = new Thickness(layout.Bezel);
         // WPF measures a border's corner radius along the middle of its stroke.
         Ring.CornerRadius = new CornerRadius(Math.Max(0, radius + RingOutside - layout.Bezel / 2));
+    }
+
+    /// <summary>Completes once the flash is on screen, so the video can be moved unseen behind it.</summary>
+    public async Task ShowFlashAsync()
+    {
+        Flash.BeginAnimation(OpacityProperty, null);
+        Flash.Opacity = 1;
+        await Dispatcher.InvokeAsync(() => { }, DispatcherPriority.ContextIdle);
+        // The transparent window reaches the screen with the next desktop frame.
+        await Task.Delay(TimeSpan.FromMilliseconds(35));
+    }
+
+    public void HideFlash()
+    {
+        Flash.Opacity = 0;
+        Flash.BeginAnimation(OpacityProperty, new DoubleAnimation(1, 0, new Duration(TimeSpan.FromMilliseconds(220))) { FillBehavior = FillBehavior.Stop });
     }
 
     public void ShowBar(bool visible)

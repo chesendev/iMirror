@@ -72,6 +72,8 @@
                 </Border.Effect>
             </Border>
         </Grid>
+        <!-- Covers the video while a screenshot is taken. -->
+        <Border x:Name="Flash" Background="White" Opacity="0" IsHitTestVisible="False" />
         <Border x:Name="Ring" IsHitTestVisible="False">
             <Border.BorderBrush>
                 <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
@@ -88,6 +90,9 @@
                         Command="{Binding CloseCommand}" ToolTip="Close" AutomationProperties.Name="Close" />
                 <Button DockPanel.Dock="Left" Style="{StaticResource BarButton}" Content="&#xE921;"
                         Command="{Binding MinimizeCommand}" ToolTip="Minimize" AutomationProperties.Name="Minimize" />
+                <Button DockPanel.Dock="Right" Style="{StaticResource BarButton}" Content="&#xE722;"
+                        Command="{Binding TakeScreenshotCommand}" ToolTip="Screenshot"
+                        AutomationProperties.Name="Screenshot" />
                 <Button DockPanel.Dock="Right" Style="{StaticResource MuteButton}"
                         Command="{Binding ToggleMuteCommand}" ToolTip="{Binding MuteHint}"
                         AutomationProperties.Name="Mute" AutomationProperties.HelpText="{Binding MuteHint}" />

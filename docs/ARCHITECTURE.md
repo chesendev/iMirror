@@ -328,7 +328,7 @@ stateDiagram-v2
 ## 12. Audio, screenshots, tray, settings
 
 - **Mute:** Core Audio session of the engine PID (`NAudio.Wasapi`). The session only exists after audio starts, so the desired mute state is stored and applied when the session appears.
-- **Screenshot:** approach A is `PrintWindow(video, PW_RENDERFULLCONTENT)`; approach B (fallback) is Windows.Graphics.Capture on the host window. The output is the rectangular video frame (like an iPhone screenshot), without the bezel. File: `Pictures\iMirror\iMirror_yyyyMMdd_HHmmss.png`, with a tray notification.
+- **Screenshot:** `PrintWindow(video, PW_RENDERFULLCONTENT)` on the video window. It only returns the part shown on screen, at the size on screen, so the video window visits an off-screen window of the stream size for about 0.1 s and comes back. A white flash in ChromeWindow covers that moment. If the full size cannot be read, the size on screen is used; an all-black image is an error. *Changed from capturing in place: measured with a real `d3d11videosink` window (F3.3).* The output is the rectangular video frame, without the bezel. File: `Pictures\iMirror\iMirror_yyyyMMdd_HHmmss.png`, with a tray notification.
 - **Size presets:** Small/Medium/Large = 50% / 70% / 90% of the monitor work area height (portrait) or width (landscape). Computed by `LayoutCalculator`.
 - **Tray:** `H.NotifyIcon.Wpf`. Menu: Show/Hide, Always on top ✓, Mute ✓, Open screenshots folder, Quit.
 - **Settings:** written on change (debounced 500 ms), atomically (write temp file → replace).

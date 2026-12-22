@@ -31,6 +31,8 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
 
     public event Action? CloseRequested;
 
+    public event Action? ScreenshotRequested;
+
     [ObservableProperty]
     public partial string Title { get; private set; } = "";
 
@@ -44,6 +46,10 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(RetryCommand))]
     public partial bool CanRetry { get; private set; }
+
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(TakeScreenshotCommand))]
+    public partial bool HasVideo { get; private set; }
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(SizeHint))]
@@ -89,6 +95,9 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         settings.Update(s => s with { IsMuted = IsMuted });
     }
 
+    [RelayCommand(CanExecute = nameof(HasVideo))]
+    private void TakeScreenshot() => ScreenshotRequested?.Invoke();
+
     private static SizePreset Next(SizePreset size) => size switch
     {
         SizePreset.Small => SizePreset.Medium,
@@ -119,6 +128,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
             MirrorState.Error => ("Something went wrong", status.Problem ?? "The receiver keeps stopping.", "Error"),
             _ => ("Stopped", "", "Stopped")
         };
+        HasVideo = status.State == MirrorState.Streaming;
         CanRetry = status.State is MirrorState.EngineMissing or MirrorState.Error;
     }
 }

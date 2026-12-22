@@ -37,6 +37,7 @@ public partial class App : Application
         host.Services.GetRequiredService<ChromeSync>().Show();
         host.Services.GetRequiredService<HoverBarController>().Start();
         host.Services.GetRequiredService<VideoPresenter>().Start();
+        host.Services.GetRequiredService<ScreenshotService>().Start();
         host.Services.GetRequiredService<TrayIconService>().Start();
         host.Start();
 
@@ -79,6 +80,7 @@ public partial class App : Application
         builder.Services.AddSingleton<ChromeSync>();
         builder.Services.AddSingleton<HoverBarController>();
         builder.Services.AddSingleton<WindowLifetime>();
+        builder.Services.AddSingleton<ScreenshotService>();
         builder.Services.AddSingleton<TrayIconService>();
         builder.Services.AddSingleton<VideoWindowLocator>();
         builder.Services.AddSingleton<WindowEmbedder>();
