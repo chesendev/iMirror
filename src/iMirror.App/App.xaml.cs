@@ -55,6 +55,7 @@ public partial class App : Application
         builder.Services.AddSingleton(new EngineLocator(AppContext.BaseDirectory));
         builder.Services.AddSingleton<UxPlayProcessService>();
         builder.Services.AddHostedService(services => services.GetRequiredService<UxPlayProcessService>());
+        builder.Services.AddSingleton<SettingsStore>();
         builder.Services.AddSingleton(Dispatcher);
         builder.Services.AddSingleton<MainViewModel>();
         builder.Services.AddSingleton<HostWindow>();

@@ -238,7 +238,7 @@ How F0 works:
 - Approach A, fall back to B if A returns black frames (§12).
 - **Done when:** screenshots in portrait and landscape match the stream resolution, aren't black, and don't include the bezel or hover bar.
 
-### F3.4 — Settings persistence `[ ]` · Codex (model/store) + Antigravity (wiring)
+### F3.4 — Settings persistence `[~]` · Codex (model/store) + Antigravity (wiring)
 - **Done when:** preset, pin, mute and last position (per monitor) are restored on next launch; a corrupted JSON file falls back to defaults with a log warning.
 
 ### F3.5 — Firewall & first run `[ ]` · Claude Code
