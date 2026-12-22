@@ -1,6 +1,7 @@
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Data;
+using System.Windows.Input;
 using System.Windows.Media.Imaging;
 using H.NotifyIcon;
 using iMirror.App.ViewModels;
@@ -16,12 +17,12 @@ public sealed class TrayIconService(WindowLifetime windows, MainViewModel viewMo
     {
         var toggle = new MenuItem();
         toggle.Click += (_, _) => Toggle();
-        var pin = new MenuItem { Header = "Always on top", Command = viewModel.TogglePinCommand };
-        pin.SetBinding(MenuItem.IsCheckedProperty, new Binding(nameof(MainViewModel.IsPinned)) { Source = viewModel, Mode = BindingMode.OneWay });
+        MenuItem pin = Switch("Always on top", viewModel.TogglePinCommand, nameof(MainViewModel.IsPinned));
+        MenuItem mute = Switch("Mute", viewModel.ToggleMuteCommand, nameof(MainViewModel.IsMuted));
         var quit = new MenuItem { Header = "Quit" };
         quit.Click += (_, _) => windows.Quit();
 
-        var menu = new ContextMenu { Items = { toggle, pin, new Separator(), quit } };
+        var menu = new ContextMenu { Items = { toggle, pin, mute, new Separator(), quit } };
         menu.Opened += (_, _) => toggle.Header = windows.IsShown ? "Hide" : "Show";
 
         icon = new TaskbarIcon
@@ -41,6 +42,13 @@ public sealed class TrayIconService(WindowLifetime windows, MainViewModel viewMo
     {
         windows.HiddenByUser -= ExplainOnce;
         icon?.Dispose();
+    }
+
+    private MenuItem Switch(string header, ICommand command, string property)
+    {
+        var item = new MenuItem { Header = header, Command = command };
+        item.SetBinding(MenuItem.IsCheckedProperty, new Binding(property) { Source = viewModel, Mode = BindingMode.OneWay });
+        return item;
     }
 
     private void Toggle()

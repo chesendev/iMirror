@@ -10,6 +10,8 @@ public sealed record AppSettings
 
     public bool IsPinned { get; init; }
 
+    public bool IsMuted { get; init; }
+
     /// <summary>The "still running" message is only useful the first time.</summary>
     public bool IsTrayHintShown { get; init; }
 

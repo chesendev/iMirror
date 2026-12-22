@@ -36,12 +36,27 @@
                     </ControlTemplate>
                 </Setter.Value>
             </Setter>
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding IsCompact, RelativeSource={RelativeSource AncestorType=Window}}" Value="True">
+                    <Setter Property="Width" Value="22" />
+                </DataTrigger>
+            </Style.Triggers>
         </Style>
         <Style x:Key="PinButton" TargetType="Button" BasedOn="{StaticResource BarButton}">
             <Setter Property="Content" Value="&#xE718;" />
             <Style.Triggers>
                 <DataTrigger Binding="{Binding IsPinned}" Value="True">
                     <Setter Property="Content" Value="&#xE841;" />
+                    <Setter Property="Background" Value="#F5F5F7" />
+                    <Setter Property="Foreground" Value="#1C1C1E" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+        <Style x:Key="MuteButton" TargetType="Button" BasedOn="{StaticResource BarButton}">
+            <Setter Property="Content" Value="&#xE767;" />
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding IsMuted}" Value="True">
+                    <Setter Property="Content" Value="&#xE74F;" />
                     <Setter Property="Background" Value="#F5F5F7" />
                     <Setter Property="Foreground" Value="#1C1C1E" />
                 </DataTrigger>
@@ -73,7 +88,9 @@
                         Command="{Binding CloseCommand}" ToolTip="Close" AutomationProperties.Name="Close" />
                 <Button DockPanel.Dock="Left" Style="{StaticResource BarButton}" Content="&#xE921;"
                         Command="{Binding MinimizeCommand}" ToolTip="Minimize" AutomationProperties.Name="Minimize" />
-                <!-- Mute and screenshot join in F3. Until then they would only take room from the drag area. -->
+                <Button DockPanel.Dock="Right" Style="{StaticResource MuteButton}"
+                        Command="{Binding ToggleMuteCommand}" ToolTip="{Binding MuteHint}"
+                        AutomationProperties.Name="Mute" AutomationProperties.HelpText="{Binding MuteHint}" />
                 <Button DockPanel.Dock="Right" Style="{StaticResource BarButton}" Content="&#xE740;"
                         Command="{Binding CycleSizeCommand}" ToolTip="{Binding SizeHint}"
                         AutomationProperties.Name="Size" AutomationProperties.HelpText="{Binding SizeHint}" />
@@ -81,7 +98,7 @@
                         Command="{Binding TogglePinCommand}" ToolTip="{Binding PinHint}"
                         AutomationProperties.Name="Always on top" AutomationProperties.HelpText="{Binding PinHint}" />
                 <Border x:Name="DragArea" AutomationProperties.AutomationId="DragArea" Background="#01000000" Cursor="SizeAll" ToolTip="Drag to move">
-                    <TextBlock Text="{Binding ShortStatus}" Foreground="#D1D1D6" FontSize="11"
+                    <TextBlock x:Name="StatusText" Text="{Binding ShortStatus}" Foreground="#D1D1D6" FontSize="11"
                                HorizontalAlignment="Center" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
                 </Border>
             </DockPanel>
