@@ -198,6 +198,7 @@ How F0 works:
 ### F2.5 — Size presets + topmost `[~]` · Antigravity · *parallel-safe with F2.4*
 - One size button in the hover bar cycles Small → Medium → Large; pin toggles `Topmost` on both windows. *Changed from three size buttons: they leave no drag area at the Small size.* Mute and screenshot stay hidden until F3 for the same reason.
 - **Done when:** presets resize correctly on a 1080p and a 1440p/4K monitor; pin state survives minimize/restore.
+- **Status 2026-12-23:** the owner confirmed sizes and pinning at 125% scaling. Open: a 1440p or 4K monitor.
 
 ### F2.6 — Multi-monitor DPI `[ ]` · Claude Code
 - Handle `DpiChanged` when dragging between monitors with different scaling.
