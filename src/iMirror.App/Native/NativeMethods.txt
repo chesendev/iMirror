@@ -1,0 +1,9 @@
+AssignProcessToJobObject
+CreateJobObject
+JOBOBJECT_EXTENDED_LIMIT_INFORMATION
+SetInformationJobObject
+SetWinEventHook
+UnhookWinEvent
+OBJECT_IDENTIFIER
+DwmSetWindowAttribute
+DWM_WINDOW_CORNER_PREFERENCE
