@@ -46,13 +46,13 @@ All of these are **measured** (method in `PLAN.md`, F0.2), not assumed. If F0 sh
 | D-001 | App layer in **C# / WPF** | The hot path (AirPlay, decode, render) runs in UxPlay + GStreamer + GPU. The app is a thin shell (windows, Win32, state), so a lower-level language gains nothing visible. WPF's `HwndHost`/Win32 interop is mature; WinUI 3 is weaker at hosting foreign HWNDs. | Accepted |
 | D-002 | **.NET 10 LTS** (`net10.0-windows`) | .NET 8 support ended on 2026-11-10. | Accepted |
 | D-003 | UxPlay runs **out-of-process** as `uxplay.exe` | Keeps the GPL-3.0 engine as a separate program (no linking), so our code stays MIT. Also isolates engine crashes. | Accepted |
-| D-004 | **Two-window model:** non-layered `HostWindow` holds the video; layered `ChromeWindow` overlay draws the bezel, shadow and hover bar | A WPF window with `AllowsTransparency="True"` is a layered window and cannot show an embedded child HWND. The WPF airspace rule also blocks drawing WPF content over the video. See §9. | Accepted (verify in F0.4) |
+| D-004 | **Two-window model:** non-layered `HostWindow` holds the video; layered `ChromeWindow` overlay draws the bezel, shadow and hover bar | WPF airspace: WPF content cannot be drawn over an embedded foreign HWND, so anything above the video needs its own top-level window. The video host stays non-layered because that is the simpler mode and needs no transparency. See §9. *Changed because F0.4 showed that the embedded video also renders in a layered window; the earlier reason was wrong, the design is unchanged.* | Accepted (F0.4) |
 | D-005 | Rounded corners: `SetWindowRgn` on the **HostWindow** (not on the video child); its jagged edge is hidden under the anti-aliased bezel ring drawn by `ChromeWindow` | A window region clips all child windows, and the overlay ring covers the aliasing. | Accepted (tune in F2) |
 | D-006 | UxPlay version: **1.74 from `master`, pinned to full SHA `248d3c270addc999dca151b765c7ba4868627d46`** (no `v1.74` tag exists). Fallback: **v1.73.7** + Bonjour SDK. | 1.74 includes its own mDNS, so no Bonjour dependency. It is labeled experimental, but in F0.1 it built cleanly in MSYS2 UCRT64 and mirrored an iPhone 15 Pro Max, rotation included ([`spike-results.md`](spike-results.md) F0.1). v1.73.7 is the latest stable tag but needs the Bonjour SDK/service. | Accepted (F0.1) |
 | D-007 | P/Invoke via **Microsoft.Windows.CsWin32** source generator | Generated, correct signatures and `SafeHandle`s; fewer hand-written (or agent-hallucinated) declarations. | Accepted |
 | D-008 | Screen recording moved to v1.1 | Recording needs a second capture/encode pipeline; it doesn't serve the core v1 promise. | Accepted |
 | D-009 | Split into **iMirror.Core** (`net10.0`, no Windows APIs) and **iMirror.App** (`net10.0-windows`) | Pure logic (args, log parsing, state machine, layout math) becomes unit-testable on any OS, including cloud coding agents and Linux CI runners. | Accepted |
-| D-010 | Video window detection via **`SetWinEventHook`** (out-of-context, filtered by UxPlay's PID), with `EnumWindows` as a fallback | Catches the window as soon as it's created, which reduces the time it's visible as a stray top-level window. | Accepted (verify in F0.5) |
+| D-010 | Video window detection via **`SetWinEventHook`** (out-of-context, filtered by UxPlay's PID), with `EnumWindows` as a fallback | Catches the window as soon as it's created, which reduces the time it's visible as a stray top-level window. | Accepted (F0.5: the hook fired in both runs, hidden ~6 ms after detection) |
 | D-011 | Hover bar background in v1 is a **dark tint, not real blur** | A WPF `BlurEffect` can't see the foreign video HWND (airspace), and DWM backdrops don't apply to layered windows. | Accepted |
 
 ## 5. Changes from the v0 draft
@@ -60,8 +60,8 @@ All of these are **measured** (method in `PLAN.md`, F0.2), not assumed. If F0 sh
 | v0 said | Now | Reason |
 |---|---|---|
 | .NET 8 | .NET 10 LTS | .NET 8 end of support (D-002) |
-| Main window `AllowsTransparency="True"` | HostWindow is **non-layered**; only ChromeWindow is layered | Embedded HWND doesn't render in a layered window (D-004) |
-| `DropShadowEffect` on the main window | Shadow is drawn by ChromeWindow | Same reason |
+| Main window `AllowsTransparency="True"` | HostWindow is **non-layered**; only ChromeWindow is layered | The overlay must be a separate window anyway (airspace); the video host needs no transparency (D-004) |
+| `DropShadowEffect` on the main window | Shadow is drawn by ChromeWindow | The host is clipped to the video area, so a shadow has to live outside it |
 | Acrylic/blur hover bar | Dark tint in v1, blur is stretch | D-011 |
 | `SetWindowRgn` on the video HWND | Region on HostWindow; seam hidden under the bezel | D-005 |
 | Windows Bonjour service | Not needed: UxPlay 1.74 (pinned SHA) has its own mDNS | D-006 |
@@ -181,8 +181,8 @@ iMirror/
 
 ### 9.1 Why two windows
 
-1. **Layered windows can't show the video.** `AllowsTransparency="True"` makes WPF render through `UpdateLayeredWindow`, which doesn't composite child HWNDs. The window that holds the video therefore must be **non-layered**.
-2. **Airspace.** WPF can't draw on top of a foreign HWND, and that HWND receives the mouse input in its area. Anything that must appear *over* the video (bezel ring, hover bar) must live in **another top-level window**.
+1. **Airspace.** WPF can't draw on top of a foreign HWND, and that HWND receives the mouse input in its area. Anything that must appear *over* the video (bezel ring, hover bar) must live in **another top-level window**.
+2. **The video host needs no transparency.** It stays **non-layered**, which is the simpler mode. F0.4 showed that the embedded video renders in a layered window too, so this is a choice, not a technical limit.
 
 So: **HostWindow** (non-layered, holds the video) and **ChromeWindow** (layered, transparent, owned by HostWindow, drawn on top).
 
@@ -258,8 +258,9 @@ engine/
 | `-n iMirror -nh` | Name shown on the iPhone; `-nh` drops the `@hostname` suffix. |
 | `-fps 60` | Raise the default 30 fps maximum. |
 | `-p` | Fixed legacy ports (TCP 7000/7001/7100, UDP 6000/6001/7011). Random ports fail behind a firewall. |
-| `-vs "d3d11videosink <props>"` | Direct3D 11 sink. Props to verify in F0: disable the built-in Alt+Enter fullscreen toggle (e.g. `fullscreen-toggle-mode=none`) and keep `force-aspect-ratio=true`. |
+| `-vs "d3d11videosink <props>"` | Direct3D 11 sink. Props: `fullscreen-toggle-mode=none force-aspect-ratio=true` (F0.5: Alt+Enter does nothing, resize letterboxes). |
 | `-as wasapisink` | Windows audio sink. |
+| *(no `-s`)* | Keep the default 1920x1080. `-s 1290x2796@60` made landscape smaller and stuttered (F0.3). |
 | `-FPSdata`, `-d` | Diagnostics only (F0 and debug builds). Never in release builds unless the user enables verbose logging. |
 
 Default single-client behavior is kept (no `-nohold`): a second iPhone can't take over an active session.
@@ -271,6 +272,7 @@ Start the engine with a **clean, explicit environment** so a system-wide GStream
 - `PATH` = `engine\bin` + system dirs only.
 - `GST_PLUGIN_PATH_1_0` = `engine\lib\gstreamer-1.0`; `GST_PLUGIN_SYSTEM_PATH_1_0` = empty.
 - `GST_REGISTRY_1_0` = `%LOCALAPPDATA%\iMirror\gst-registry.bin`.
+- `GST_DEBUG` = `h264parse:4`, `GST_DEBUG_NO_COLOR` = `1`. Rotation is only visible in this GStreamer line (F0.3).
 - `UseShellExecute = false`, `CreateNoWindow = true`, stdout/stderr redirected, `WorkingDirectory = engine\bin`.
 
 ### 10.4 Lifecycle and Job Object
@@ -288,7 +290,7 @@ Start the engine with a **clean, explicit environment** so a system-wide GStream
 ### 10.6 Video window detection
 
 1. On `ClientConnected`, arm the WinEvent hook for the engine PID (plus the `EnumWindows` fallback every 100 ms, 5 s timeout).
-2. Match on PID + window class (recorded in F0.5) + visible top-level.
+2. Match on PID + window class (`GSTD3D11`, F0.5) + visible top-level.
 3. Immediately `ShowWindow(SW_HIDE)` → strip `WS_CAPTION | WS_THICKFRAME | WS_SYSMENU | WS_MINIMIZEBOX | WS_MAXIMIZEBOX`, add `WS_CHILD` → `SetParent(video, host)` → `MoveWindow` to fill the client area → `ShowWindow(SW_SHOW)`.
 
 ### 10.7 Watchdog (cross-process `SetParent` risk)
@@ -344,10 +346,10 @@ stateDiagram-v2
 | Q1 | Is UxPlay 1.74 stable enough on Windows, or do we pin 1.73.7 + Bonjour? | **Answered (F0.1, F0.2):** 1.74 is pinned (D-006); no crashes in either session. |
 | Q2 | Do we really get ~60 fps, and does `-vsync no` look smoother than the default `-vsync`? | **Answered (F0.2):** yes, 55–60 fps during motion with ~0 drops; default `-vsync` judged perfectly smooth, `-vsync no` not needed. |
 | Q3 | Which log lines mark connect, disconnect and resolution change? Is `-d` needed to see them? If no resolution line exists, what's the fallback? | **Answered (F0.3):** connect, disconnect and initial size are logged by UxPlay without `-d`; rotation only via `GST_DEBUG=h264parse:4` (fallback). See `spike-results.md`. |
-| Q4 | Does the embedded HWND render inside a non-layered WPF window, and fail inside a layered one, as expected? | F0.4 |
-| Q5 | Video window class name; does it appear before connection; how long is it visible before we can hide it; how does it behave on resize? | F0.5 |
-| Q6 | Which `d3d11videosink` properties are accepted through `-vs` (fullscreen toggle, aspect ratio)? | F0.5 |
-| Q7 | Does the engine get its own audio session in the Volume Mixer? | F0.6 |
+| Q4 | Does the embedded HWND render inside a non-layered WPF window, and fail inside a layered one, as expected? | **Answered (F0.4):** it renders in **both**. The reason in D-004 was corrected; the design is unchanged. |
+| Q5 | Video window class name; does it appear before connection; how long is it visible before we can hide it; how does it behave on resize? | **Answered (F0.5):** `GSTD3D11`; appears ~1.7 s after the connection request; hidden ~6 ms after detection, no flash seen; letterboxes on resize. |
+| Q6 | Which `d3d11videosink` properties are accepted through `-vs` (fullscreen toggle, aspect ratio)? | **Answered (F0.5):** `fullscreen-toggle-mode=none` and `force-aspect-ratio=true` are accepted and behave as expected. |
+| Q7 | Does the engine get its own audio session in the Volume Mixer? | **Answered (F0.6):** yes, as `uxplay.exe`; muting it silences the phone audio. |
 | Q8 | Which decoder element is picked (must be hardware)? | **Answered (F0.2):** `d3d12h264dec` (hardware). |
 | R1 | Cross-process input queue attachment → UI freeze | Watchdog §10.7 |
 | R2 | Log format changes between UxPlay versions | Pinned version + fixtures |

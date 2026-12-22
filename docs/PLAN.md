@@ -92,24 +92,24 @@ How F0 works:
 - Mark the exact lines that signal each event in `spike-results.md`.
 - **Done when:** Q3 is answered, including the fallback if no line reports resolution changes (options: GStreamer caps lines via `GST_DEBUG`, or reading the video window's size before reparenting).
 
-### F0.4 — Embedding prototype `[ ]`
+### F0.4 — Embedding prototype `[x]`
 - A throwaway ~50-line WPF app: start `uxplay.exe`, wait for connect, find the window with `EnumWindows` + PID, strip styles, `SetParent` into the window, `MoveWindow` to fill it.
 - Try it twice: `AllowsTransparency="True"` and `"False"` (switchable by a command-line flag). Chesen runs both and reports what they see.
 - **Done when:** Q4 is answered, confirmed by Chesen for both modes. If the result contradicts D-004, stop and revisit the architecture before F1.
 
-### F0.5 — Video window behavior `[ ]`
+### F0.5 — Video window behavior `[x]`
 - The F0.4 prototype logs the window class, styles, and when the window appears (on launch vs on connect).
 - From those logs: how long it's visible before the prototype hides it. Chesen confirms visually what happens on resize (stretch or letterbox), and which `d3d11videosink` properties `-vs` accepts (`fullscreen-toggle-mode`, `force-aspect-ratio`).
 - **Done when:** Q5 and Q6 are answered.
 
-### F0.6 — Audio session `[ ]`
+### F0.6 — Audio session `[x]`
 - While mirroring a video with sound, Chesen follows Claude Code's checklist in the Windows Volume Mixer to check whether `uxplay.exe` has its own entry and can be muted.
 - **Done when:** Q7 is answered.
 
 ### F0 exit gate
-- [ ] `docs/spike-results.md` answers Q1–Q8 with evidence.
+- [x] `docs/spike-results.md` answers Q1–Q8 with evidence.
 - [x] D-006 (UxPlay version) is decided and pinned in `ARCHITECTURE.md`.
-- [ ] Any decision that F0 contradicted is updated in `ARCHITECTURE.md` (with a short "changed because" note).
+- [x] Any decision that F0 contradicted is updated in `ARCHITECTURE.md` (with a short "changed because" note).
 
 **Checkpoint questions — answer in your own words before F1:**
 1. Why can't a layered window show a child HWND from another process?
