@@ -37,3 +37,6 @@ SetParent
 ShowWindow
 WINDOW_STYLE
 WM_NULL
+EnumDisplayMonitors
+GetDpiForMonitor
+MONITORINFOEXW

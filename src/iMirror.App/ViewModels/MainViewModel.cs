@@ -13,9 +13,14 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     private readonly UxPlayProcessService engine;
     private readonly Dispatcher dispatcher;
 
-    public MainViewModel(UxPlayProcessService engine, Dispatcher dispatcher)
+    private readonly SettingsStore settings;
+
+    public MainViewModel(UxPlayProcessService engine, SettingsStore settings, Dispatcher dispatcher)
     {
         this.engine = engine;
+        this.settings = settings;
+        Size = settings.Current.Size;
+        IsPinned = settings.Current.IsPinned;
         this.dispatcher = dispatcher;
         engine.StatusChanged += OnStatusChanged;
         Show(engine.Status);
@@ -41,7 +46,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(SizeHint))]
-    public partial SizePreset Size { get; private set; } = SizePreset.Medium;
+    public partial SizePreset Size { get; private set; }
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(PinHint))]
@@ -57,10 +62,18 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     private void Retry() => engine.RequestRetry();
 
     [RelayCommand]
-    private void CycleSize() => Size = Next(Size);
+    private void CycleSize()
+    {
+        Size = Next(Size);
+        settings.Update(s => s with { Size = Size });
+    }
 
     [RelayCommand]
-    private void TogglePin() => IsPinned = !IsPinned;
+    private void TogglePin()
+    {
+        IsPinned = !IsPinned;
+        settings.Update(s => s with { IsPinned = IsPinned });
+    }
 
     private static SizePreset Next(SizePreset size) => size switch
     {

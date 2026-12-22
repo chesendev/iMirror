@@ -7,6 +7,7 @@ using iMirror.App.Native;
 using iMirror.App.ViewModels;
 using iMirror.App.Views;
 using iMirror.Core.Layout;
+using iMirror.Core.Settings;
 using Windows.Win32;
 using Windows.Win32.Foundation;
 using Windows.Win32.Graphics.Gdi;
@@ -18,7 +19,7 @@ namespace iMirror.App.Services;
 /// Shapes HostWindow like a phone and keeps ChromeWindow exactly on top of it. The host is the only window
 /// that is ever moved directly; the overlay follows from its position messages (§9.6).
 /// </summary>
-public sealed class ChromeSync(HostWindow host, ChromeWindow chrome, MainViewModel viewModel) : IDisposable
+public sealed class ChromeSync(HostWindow host, ChromeWindow chrome, MainViewModel viewModel, SettingsStore settings) : IDisposable
 {
     // Portrait size the engine reports by default (F0.3). It shapes the idle phone before any video arrives.
     private static readonly VideoSize IdleSize = new(498, 1080);
@@ -28,6 +29,7 @@ public sealed class ChromeSync(HostWindow host, ChromeWindow chrome, MainViewMod
     private HWND chromeHandle;
     private HwndSource? source;
     private bool relayoutOnRestore;
+    private bool isPlaced;
     private (int Width, int Height) shaped;
     private (int Width, int Height) filled;
     private (int Width, int Height, double Scale) drawn;
@@ -56,7 +58,10 @@ public sealed class ChromeSync(HostWindow host, ChromeWindow chrome, MainViewMod
         source = HwndSource.FromHwnd(hostHandle);
         source.AddHook(OnHostMessage);
         DwmHelper.DisableCornerRounding(hostHandle);
-        Move(hostHandle, LayoutCalculator.Calculate(viewModel.Size, video, WorkArea(), Scale).Host);
+        PixelRect start = StartBounds();
+        Move(hostHandle, start);
+        host.Topmost = viewModel.IsPinned;
+        chrome.Topmost = viewModel.IsPinned;
 
         host.Show();
         chrome.Owner = host;
@@ -65,6 +70,9 @@ public sealed class ChromeSync(HostWindow host, ChromeWindow chrome, MainViewMod
             | WINDOW_EX_STYLE.WS_EX_TRANSPARENT, on: true);
         Sync();
         chrome.Show();
+        // Showing on a monitor with another scale makes WPF resize the window.
+        if (HostBounds != start) Move(hostHandle, start);
+        isPlaced = true;
         Sync();
 
         // Each window gets its own DPI message, and WPF resizes it. Line them up again once both are done.
@@ -126,16 +134,27 @@ public sealed class ChromeSync(HostWindow host, ChromeWindow chrome, MainViewMod
     }
 
     private void Relayout() => Move(hostHandle,
-        LayoutCalculator.CalculateAround(viewModel.Size, video, WorkArea(), Scale, HostBounds).Host);
+        LayoutCalculator.CalculateAround(viewModel.Size, video, Monitors.Of(hostHandle).WorkArea, Scale, HostBounds).Host);
 
-    private PixelRect WorkArea()
+    /// <summary>Where the window was last time, or the middle of the main screen.</summary>
+    private PixelRect StartBounds()
     {
-        var monitor = new MONITORINFO { cbSize = (uint)Marshal.SizeOf<MONITORINFO>() };
-        if (!PInvoke.GetMonitorInfo(PInvoke.MonitorFromWindow(hostHandle, MONITOR_FROM_FLAGS.MONITOR_DEFAULTTONEAREST), ref monitor))
-            throw new InvalidOperationException("The monitor work area is not available.");
+        AppSettings known = settings.Current;
+        IReadOnlyList<MonitorDescription> monitors = Monitors.All();
+        MonitorDescription monitor = monitors.FirstOrDefault(m => m.Name == known.LastMonitor)
+            ?? monitors.FirstOrDefault(m => m.IsPrimary)
+            ?? Monitors.Of(hostHandle);
+        return known.Centers.TryGetValue(monitor.Name, out PixelPoint center)
+            ? LayoutCalculator.CalculateAround(viewModel.Size, video, monitor.WorkArea, monitor.Scale,
+                new(center.X, center.Y, 0, 0)).Host
+            : LayoutCalculator.Calculate(viewModel.Size, video, monitor.WorkArea, monitor.Scale).Host;
+    }
 
-        RECT area = monitor.rcWork;
-        return new(area.left, area.top, area.right - area.left, area.bottom - area.top);
+    private void RememberPosition(PixelRect bounds)
+    {
+        var center = new PixelPoint(bounds.X + bounds.Width / 2, bounds.Y + bounds.Height / 2);
+        string monitor = Monitors.Of(hostHandle).Name;
+        settings.Update(s => s.WithPosition(monitor, center));
     }
 
     private nint OnHostMessage(nint window, int message, nint wParam, nint lParam, ref bool handled)
@@ -166,6 +185,7 @@ public sealed class ChromeSync(HostWindow host, ChromeWindow chrome, MainViewMod
             HostResized?.Invoke();
         }
 
+        if (isPlaced) RememberPosition(layout.Host);
         if (chromeHandle == default) return;
 
         Move(chromeHandle, layout.Chrome);
