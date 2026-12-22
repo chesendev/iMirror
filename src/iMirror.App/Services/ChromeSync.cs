@@ -56,7 +56,7 @@ public sealed class ChromeSync(HostWindow host, ChromeWindow chrome, MainViewMod
         source = HwndSource.FromHwnd(hostHandle);
         source.AddHook(OnHostMessage);
         DwmHelper.DisableCornerRounding(hostHandle);
-        Move(hostHandle, LayoutCalculator.Calculate(SizePreset.Medium, video, WorkArea(), Scale).Host);
+        Move(hostHandle, LayoutCalculator.Calculate(viewModel.Size, video, WorkArea(), Scale).Host);
 
         host.Show();
         chrome.Owner = host;
@@ -73,6 +73,7 @@ public sealed class ChromeSync(HostWindow host, ChromeWindow chrome, MainViewMod
         chrome.DragStarted += Drag;
         viewModel.MinimizeRequested += Minimize;
         viewModel.CloseRequested += host.Close;
+        viewModel.PropertyChanged += OnViewModelChanged;
     }
 
     /// <summary>Turns the phone to the video's orientation. Null brings back the idle portrait shape.</summary>
@@ -81,9 +82,7 @@ public sealed class ChromeSync(HostWindow host, ChromeWindow chrome, MainViewMod
         VideoSize next = size ?? IdleSize;
         if (next == video) return;
         video = next;
-        // A minimized window has no useful position. Restoring it lays it out.
-        if (PInvoke.IsIconic(hostHandle)) relayoutOnRestore = true;
-        else Relayout();
+        RelayoutWhenShown();
     }
 
     public void SetClickThrough(bool on) => SetChromeStyle(WINDOW_EX_STYLE.WS_EX_TRANSPARENT, on);
@@ -95,13 +94,36 @@ public sealed class ChromeSync(HostWindow host, ChromeWindow chrome, MainViewMod
         chrome.DragStarted -= Drag;
         viewModel.MinimizeRequested -= Minimize;
         viewModel.CloseRequested -= host.Close;
+        viewModel.PropertyChanged -= OnViewModelChanged;
         source?.RemoveHook(OnHostMessage);
     }
 
     private static Win32Exception LastError() => new(Marshal.GetLastPInvokeError());
 
+    private void OnViewModelChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        switch (e.PropertyName)
+        {
+            case nameof(MainViewModel.Size):
+                RelayoutWhenShown();
+                break;
+            case nameof(MainViewModel.IsPinned):
+                // Both windows, or the frame and the video could end up on different levels (§9.8).
+                host.Topmost = viewModel.IsPinned;
+                chrome.Topmost = viewModel.IsPinned;
+                break;
+        }
+    }
+
+    private void RelayoutWhenShown()
+    {
+        // A minimized window has no useful position. Restoring it lays it out.
+        if (PInvoke.IsIconic(hostHandle)) relayoutOnRestore = true;
+        else Relayout();
+    }
+
     private void Relayout() => Move(hostHandle,
-        LayoutCalculator.CalculateAround(SizePreset.Medium, video, WorkArea(), Scale, HostBounds).Host);
+        LayoutCalculator.CalculateAround(viewModel.Size, video, WorkArea(), Scale, HostBounds).Host);
 
     private PixelRect WorkArea()
     {

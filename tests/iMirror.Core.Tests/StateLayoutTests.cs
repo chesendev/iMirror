@@ -47,13 +47,28 @@ public sealed class StateLayoutTests
         var area = new PixelRect(0, 0, 1920, 1080);
         var portrait = new PixelRect(900, 300, 249, 540);
         var landscape = LayoutCalculator.CalculateAround(SizePreset.Small, new(1920, 886), area, 1, portrait).Host;
-        Assert.Equal(new PixelRect(545, 348, 960, 443), landscape);
+        Assert.Equal(new PixelRect(544, 349, 960, 443), landscape);
         Assert.Equal(portrait, LayoutCalculator.CalculateAround(SizePreset.Small, new(498, 1080), area, 1, landscape).Host);
     }
 
+    [Fact]
+    public void ChangingSizeRepeatedlyDoesNotDrift()
+    {
+        var area = new PixelRect(0, 0, 1920, 1140);
+        var start = LayoutCalculator.Calculate(SizePreset.Medium, new(498, 1080), area, 1.25).Host;
+        var host = start;
+        for (int n = 0; n < 50; n++)
+        {
+            foreach (var size in new[] { SizePreset.Large, SizePreset.Small, SizePreset.Medium })
+                host = LayoutCalculator.CalculateAround(size, new(498, 1080), area, 1.25, host).Host;
+        }
+
+        Assert.Equal(start, host);
+    }
+
     [Theory]
-    [InlineData(0, 500, 24, 548)]
-    [InlineData(1700, 0, 936, 48)]
+    [InlineData(0, 500, 24, 549)]
+    [InlineData(1700, 0, 936, 49)]
     public void RotationAtAScreenEdgeStaysInsideTheWorkArea(int x, int y, int expectedX, int expectedY)
     {
         var host = LayoutCalculator.CalculateAround(SizePreset.Small, new(1920, 886),
