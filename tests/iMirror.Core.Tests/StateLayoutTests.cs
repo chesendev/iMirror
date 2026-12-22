@@ -42,6 +42,26 @@ public sealed class StateLayoutTests
     }
 
     [Fact]
+    public void RotationTurnsAroundTheCurrentCenterAndBack()
+    {
+        var area = new PixelRect(0, 0, 1920, 1080);
+        var portrait = new PixelRect(900, 300, 249, 540);
+        var landscape = LayoutCalculator.CalculateAround(SizePreset.Small, new(1920, 886), area, 1, portrait).Host;
+        Assert.Equal(new PixelRect(545, 348, 960, 443), landscape);
+        Assert.Equal(portrait, LayoutCalculator.CalculateAround(SizePreset.Small, new(498, 1080), area, 1, landscape).Host);
+    }
+
+    [Theory]
+    [InlineData(0, 500, 24, 548)]
+    [InlineData(1700, 0, 936, 48)]
+    public void RotationAtAScreenEdgeStaysInsideTheWorkArea(int x, int y, int expectedX, int expectedY)
+    {
+        var host = LayoutCalculator.CalculateAround(SizePreset.Small, new(1920, 886),
+            new(0, 0, 1920, 1080), 1, new(x, y, 249, 540)).Host;
+        Assert.Equal(new PixelRect(expectedX, expectedY, 960, 443), host);
+    }
+
+    [Fact]
     public void PresetsAndBounds()
     {
         var area = new PixelRect(0, 0, 1920, 1080);

@@ -23,9 +23,11 @@ public sealed class ChromeSync(HostWindow host, ChromeWindow chrome, MainViewMod
     // Portrait size the engine reports by default (F0.3). It shapes the idle phone before any video arrives.
     private static readonly VideoSize IdleSize = new(498, 1080);
 
+    private VideoSize video = IdleSize;
     private HWND hostHandle;
     private HWND chromeHandle;
     private HwndSource? source;
+    private bool relayoutOnRestore;
     private (int Width, int Height) shaped;
     private (int Width, int Height) filled;
     private (int Width, int Height, double Scale) drawn;
@@ -54,7 +56,7 @@ public sealed class ChromeSync(HostWindow host, ChromeWindow chrome, MainViewMod
         source = HwndSource.FromHwnd(hostHandle);
         source.AddHook(OnHostMessage);
         DwmHelper.DisableCornerRounding(hostHandle);
-        PlaceHost();
+        Move(hostHandle, LayoutCalculator.Calculate(SizePreset.Medium, video, WorkArea(), Scale).Host);
 
         host.Show();
         chrome.Owner = host;
@@ -73,6 +75,17 @@ public sealed class ChromeSync(HostWindow host, ChromeWindow chrome, MainViewMod
         viewModel.CloseRequested += host.Close;
     }
 
+    /// <summary>Turns the phone to the video's orientation. Null brings back the idle portrait shape.</summary>
+    public void SetVideoSize(VideoSize? size)
+    {
+        VideoSize next = size ?? IdleSize;
+        if (next == video) return;
+        video = next;
+        // A minimized window has no useful position. Restoring it lays it out.
+        if (PInvoke.IsIconic(hostHandle)) relayoutOnRestore = true;
+        else Relayout();
+    }
+
     public void SetClickThrough(bool on) => SetChromeStyle(WINDOW_EX_STYLE.WS_EX_TRANSPARENT, on);
 
     public void Dispose()
@@ -87,16 +100,17 @@ public sealed class ChromeSync(HostWindow host, ChromeWindow chrome, MainViewMod
 
     private static Win32Exception LastError() => new(Marshal.GetLastPInvokeError());
 
-    private void PlaceHost()
+    private void Relayout() => Move(hostHandle,
+        LayoutCalculator.CalculateAround(SizePreset.Medium, video, WorkArea(), Scale, HostBounds).Host);
+
+    private PixelRect WorkArea()
     {
         var monitor = new MONITORINFO { cbSize = (uint)Marshal.SizeOf<MONITORINFO>() };
         if (!PInvoke.GetMonitorInfo(PInvoke.MonitorFromWindow(hostHandle, MONITOR_FROM_FLAGS.MONITOR_DEFAULTTONEAREST), ref monitor))
             throw new InvalidOperationException("The monitor work area is not available.");
 
         RECT area = monitor.rcWork;
-        PixelRect bounds = LayoutCalculator.Calculate(SizePreset.Medium, IdleSize,
-            new(area.left, area.top, area.right - area.left, area.bottom - area.top), Scale).Host;
-        Move(hostHandle, bounds);
+        return new(area.left, area.top, area.right - area.left, area.bottom - area.top);
     }
 
     private nint OnHostMessage(nint window, int message, nint wParam, nint lParam, ref bool handled)
@@ -111,6 +125,12 @@ public sealed class ChromeSync(HostWindow host, ChromeWindow chrome, MainViewMod
     {
         // A minimized window reports a fake position far off screen.
         if (PInvoke.IsIconic(hostHandle)) return;
+        if (relayoutOnRestore)
+        {
+            relayoutOnRestore = false;
+            host.Dispatcher.InvokeAsync(Relayout);
+        }
+
         double scale = Scale;
         WindowLayout layout = LayoutCalculator.ForHost(HostBounds, scale);
         var size = (layout.Host.Width, layout.Host.Height);

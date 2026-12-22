@@ -1,6 +1,8 @@
 using System.ComponentModel;
 using System.Windows.Threading;
 using iMirror.App.Views;
+using iMirror.Core.Engine;
+using iMirror.Core.Layout;
 using iMirror.Core.State;
 using Microsoft.Extensions.Logging;
 
@@ -17,6 +19,7 @@ public sealed class VideoPresenter(
     public void Start()
     {
         engine.StatusChanged += OnStatusChanged;
+        engine.EngineEventReceived += OnEngineEvent;
         sync.HostResized += embedder.Fill;
         host.Closing += OnHostClosing;
     }
@@ -24,12 +27,25 @@ public sealed class VideoPresenter(
     public void Dispose()
     {
         engine.StatusChanged -= OnStatusChanged;
+        engine.EngineEventReceived -= OnEngineEvent;
         sync.HostResized -= embedder.Fill;
         host.Closing -= OnHostClosing;
         connection?.Dispose();
     }
 
     private void OnStatusChanged(EngineStatus status) => dispatcher.InvokeAsync(() => FollowAsync(status));
+
+    private void OnEngineEvent(EngineEvent engineEvent)
+    {
+        if (engineEvent is EngineEvent.VideoSizeChanged size)
+            dispatcher.InvokeAsync(() => Turn(new VideoSize(size.Width, size.Height)));
+    }
+
+    private void Turn(VideoSize size)
+    {
+        // Without a connection the video is in its own window, so our frame keeps its idle shape.
+        if (connection is not null) sync.SetVideoSize(size);
+    }
 
     private async Task FollowAsync(EngineStatus status)
     {
@@ -38,6 +54,7 @@ public sealed class VideoPresenter(
             if (status.State is not (MirrorState.Connected or MirrorState.Streaming))
             {
                 Release(engineIsGone: status.ProcessId == 0);
+                sync.SetVideoSize(null);
                 return;
             }
 
@@ -83,6 +100,7 @@ public sealed class VideoPresenter(
     {
         // Detach before the host is destroyed: destroying it would also destroy a window of another process.
         engine.StatusChanged -= OnStatusChanged;
+        engine.EngineEventReceived -= OnEngineEvent;
         Release(engineIsGone: false);
     }
 }
