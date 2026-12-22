@@ -27,7 +27,13 @@ public sealed class ChromeSync(HostWindow host, ChromeWindow chrome, MainViewMod
     private HWND chromeHandle;
     private HwndSource? source;
     private (int Width, int Height) shaped;
+    private (int Width, int Height) filled;
     private (int Width, int Height, double Scale) drawn;
+
+    /// <summary>Raised when the host's size changes, so its video child can follow.</summary>
+    public event Action? HostResized;
+
+    public nint HostHandle => hostHandle;
 
     public PixelRect HostBounds
     {
@@ -107,13 +113,19 @@ public sealed class ChromeSync(HostWindow host, ChromeWindow chrome, MainViewMod
         if (PInvoke.IsIconic(hostHandle)) return;
         double scale = Scale;
         WindowLayout layout = LayoutCalculator.ForHost(HostBounds, scale);
+        var size = (layout.Host.Width, layout.Host.Height);
         Shape(layout);
+        if (size != filled)
+        {
+            filled = size;
+            HostResized?.Invoke();
+        }
+
         if (chromeHandle == default) return;
 
         Move(chromeHandle, layout.Chrome);
-        var size = (layout.Host.Width, layout.Host.Height, scale);
-        if (size == drawn) return;
-        drawn = size;
+        if (drawn == (size.Width, size.Height, scale)) return;
+        drawn = (size.Width, size.Height, scale);
         chrome.ApplyLayout(layout, scale);
     }
 

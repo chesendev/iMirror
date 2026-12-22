@@ -30,3 +30,10 @@ GetWindowThreadProcessId
 IsWindowVisible
 EVENT_OBJECT_CREATE
 EVENT_OBJECT_SHOW
+GetClientRect
+IsWindow
+SendMessageTimeout
+SetParent
+ShowWindow
+WINDOW_STYLE
+WM_NULL

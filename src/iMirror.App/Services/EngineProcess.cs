@@ -40,9 +40,12 @@ internal sealed class EngineProcess : IAsyncDisposable
         return new EngineProcess(process, onLine, onExited);
     }
 
+    /// <summary>Safe from any thread. The exit is reported like a crash.</summary>
+    public void Kill() => Kill(process);
+
     public async ValueTask DisposeAsync()
     {
-        Kill(process);
+        Kill();
         await completion.ConfigureAwait(false);
         process.Dispose();
     }
