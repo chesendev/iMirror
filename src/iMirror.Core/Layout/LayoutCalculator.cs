@@ -49,6 +49,25 @@ public static class LayoutCalculator
         return ForHost(host, scale);
     }
 
+    /// <summary>
+    /// Same size as <see cref="Calculate"/>, but turned around the window's current center. Shifted when needed,
+    /// so the phone and its shadow stay inside the work area.
+    /// </summary>
+    public static WindowLayout CalculateAround(
+        SizePreset preset, VideoSize video, PixelRect area, double scale, PixelRect current)
+    {
+        WindowLayout centered = Calculate(preset, video, area, scale);
+        PixelRect host = centered.Host;
+        int margin = host.X - centered.Chrome.X;
+        int x = current.X + (current.Width - host.Width) / 2;
+        int y = current.Y + (current.Height - host.Height) / 2;
+        return ForHost(host with
+        {
+            X = Math.Clamp(x, area.X + margin, area.X + area.Width - margin - host.Width),
+            Y = Math.Clamp(y, area.Y + margin, area.Y + area.Height - margin - host.Height)
+        }, scale);
+    }
+
     /// <summary>Everything that follows from where the host actually is, for example while it is dragged.</summary>
     public static WindowLayout ForHost(PixelRect host, double scale)
     {
