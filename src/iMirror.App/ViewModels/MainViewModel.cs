@@ -58,6 +58,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
             MirrorState.EngineMissing => ("Engine not found",
                 $"{status.Problem} Build it with scripts/build-engine.sh, then try again.", "No engine"),
             MirrorState.Starting => ("Starting…", status.Problem ?? "Getting the receiver ready.", "Starting"),
+            MirrorState.Advertising when status.Problem is not null => ("Video is in another window", status.Problem, "Connected"),
             MirrorState.Advertising => ("Ready to connect",
                 "On your iPhone, open Control Center → Screen Mirroring → iMirror", "Ready"),
             MirrorState.Connected or MirrorState.Streaming => ("iPhone connected",

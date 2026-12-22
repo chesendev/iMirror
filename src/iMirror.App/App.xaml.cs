@@ -26,6 +26,7 @@ public partial class App : Application
         ShutdownMode = ShutdownMode.OnMainWindowClose;
         host.Services.GetRequiredService<ChromeSync>().Show();
         host.Services.GetRequiredService<HoverBarController>().Start();
+        host.Services.GetRequiredService<VideoPresenter>().Start();
         host.Start();
     }
 
@@ -60,6 +61,8 @@ public partial class App : Application
         builder.Services.AddSingleton<ChromeWindow>();
         builder.Services.AddSingleton<ChromeSync>();
         builder.Services.AddSingleton<HoverBarController>();
+        builder.Services.AddSingleton<VideoWindowLocator>();
+        builder.Services.AddSingleton<VideoPresenter>();
         return builder.Build();
     }
 }
