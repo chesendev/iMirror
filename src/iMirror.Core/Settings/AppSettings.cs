@@ -10,6 +10,9 @@ public sealed record AppSettings
 
     public bool IsPinned { get; init; }
 
+    /// <summary>The "still running" message is only useful the first time.</summary>
+    public bool IsTrayHintShown { get; init; }
+
     /// <summary>Name of the monitor the window was last on.</summary>
     public string? LastMonitor { get; init; }
 
