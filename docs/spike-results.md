@@ -189,12 +189,29 @@ Frame rate dips (40–45 fps in some 10 s windows) match idle moments on the pho
 
 ## F0.4 — Embedding Prototype
 
-_Pending._
+**Date:** 2026-12-23. **Status: done.** Chesen ran a throwaway WPF prototype (`spike/f04-session.ps1`, gitignored) at 125% scaling, once per window mode, in portrait.
+
+| Host window | Live video visible inside the host (Chesen) |
+|---|---|
+| `AllowsTransparency="False"` | Yes |
+| `AllowsTransparency="True"` (`WS_EX_LAYERED` confirmed in the log: ex-style `0x000C0000`) | **Yes** |
+
+- **Q4:** the embedded HWND renders in **both** modes. The expected failure in a layered window did not happen, which **contradicts the stated reason for D-004**. The two-window model itself was not tested. The decision and its reason are open for review in the F0 exit gate.
+- `SetParent`, the style changes and `MoveWindow` succeeded in both modes.
 
 ## F0.5 — Video Window Behavior
 
-_Pending._
+**Status: done.** Same session as F0.4.
+
+- **Class:** `GSTD3D11` in both runs; style `0x16CF0000`, ex-style `0x00000100`, initial size 643x1225 px.
+- **When it appears:** only after a client connects, 1767 ms and 1717 ms after the connection request.
+- **How long before it is hidden:** about 6 ms from detection (6.2 ms and 5.9 ms). Chesen saw no separate window flash in either run.
+- **Detection:** the `EVENT_OBJECT_SHOW` WinEvent hook fired in both runs, 1-2 ms before enumeration recorded the window.
+- **Resize (Q5):** letterbox. In a square host the video keeps its proportions with black bars, in both modes.
+- **Properties (Q6):** `force-aspect-ratio=true` matches the letterboxing seen. With `fullscreen-toggle-mode=none`, Alt+Enter did not go fullscreen (non-layered run only).
 
 ## F0.6 — Audio Session
 
-_Pending._
+**Status: done.** Same session as F0.4, non-layered run.
+
+- **Q7:** yes. The Volume Mixer shows a separate `uxplay.exe` entry, and muting only that entry silenced the phone audio on the PC.
